@@ -1,8 +1,17 @@
-# PROGRES – UMM Class (Modul 1–4)
+# PROGRES – UMM Class (Modul 1–5)
 
 > Agent/anggota: baca README.md dan file ini SEBELUM membuka file lain.
 
 > **ATURAN KETAT (berlaku semua anggota):** hanya gunakan sintaks yang ada contohnya di Modul 1, 2, atau 3 (lihat README "Batas materi Modul 1 – 3" dan "Batas materi Modul 4"). Jika tidak ada di modul, jangan dipakai walaupun benar secara React Native.
+
+## Status Rubrik Modul 5
+| Poin rubrik | Anggota 1 (Admin) | Anggota 2 (Mahasiswa) | Anggota 3 (Dosen) |
+|---|---|---|---|
+| Library device access dari modul | [ ] (`expo-camera`) | [ ] (`expo-document-picker`) | [ ] (`expo-location`) |
+| Library device access lain | [ ] (`expo-battery`) | [ ] (`expo-haptics`) | [ ] (`expo-clipboard`) |
+| Dokumentasi PDF 5–10 halaman (dikerjakan belakangan) | [ ] | [ ] | [ ] |
+| Jawab pertanyaan (saat demo) | [ ] | [ ] | [ ] |
+| Modifikasi kode (saat demo) | [ ] | [ ] | [ ] |
 
 ## Status Rubrik Modul 4
 | Poin rubrik | Anggota 1 (Admin) | Anggota 2 (Mahasiswa) | Anggota 3 (Dosen) |
@@ -34,6 +43,14 @@
 | Inline & external style | [x] | [x] | [x] |
 
 ---
+
+## [2026-12-03] Anggota 1 (Farid) – Modul 5 Fase A: fondasi Device Access
+- Dikerjakan: `npx expo install expo-camera expo-location expo-document-picker expo-battery expo-haptics expo-clipboard` (expo-camera ~58.0.14, expo-location ~58.0.24, expo-document-picker ~58.0.5, expo-battery ~58.0.4, expo-haptics ~58.0.8, expo-clipboard ~58.0.4). `npx expo install --fix` menyamakan versi patch package lama (expo-linking ~58.0.17, expo-router ~58.0.34, expo-status-bar ~58.0.5; config plugin `expo-status-bar` otomatis ditambahkan ke app.json). `app.json`: config plugin `expo-camera` (`cameraPermission`) dan `expo-location` (`locationWhenInUsePermission`) dengan teks izin bahasa Indonesia; plugin `expo-router` & `expo-secure-store` tetap. `docs/modul5/MATERI_MODUL5.md` sudah ada (tidak diubah). Membuat `docs/modul5/RENCANA_MODUL5.md` (keputusan tim, pembagian, urutan kerja, batas materi Modul 5, pola kode acuan, peta rubrik, Definition of done, checklist tes per anggota). README: tujuan Modul 5, langkah pertama Modul 5, file baru & pemilik, pembagian Modul 5, batas materi Modul 5. PROGRES: tabel "Status Rubrik Modul 5". `npm install` bersih tanpa flag, `npx expo install --check` bersih ("Dependencies are up to date"), `tsc --noEmit` lolos.
+- File diubah: package.json, package-lock.json, app.json, docs/modul5/RENCANA_MODUL5.md (baru), README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: – (fondasi; dicentang per anggota setelah komponen masing-masing selesai)
+- Catatan keamanan: 6 package resmi Expo lewat `npx expo install` tanpa `--legacy-peer-deps`/`--force`. `npm audit` kini 8 temuan (1 low, 5 moderate, 1 high `ws`, 1 critical `cross-spawn`), semuanya dari tooling Expo/Metro/dev server, bukan dari kode aplikasi; `npm audit fix` tidak dijalankan sesuai aturan tim. `.env` tidak dibaca/diubah; tidak ada secret di kode.
+- Saran pesan commit: `chore: pasang 6 library device access dan config izin Modul 5` lalu `docs: tambahkan rencana dan dokumen tim Modul 5`
+- Belum selesai / langkah berikutnya: Farid commit + push + PR fondasi → merge ke `main` → kabari Dilla & Ismail; lalu Fase B di `fitur/admin-modul5` (`components/AdminKamera.tsx`).
 
 ## [2026-11-23] Anggota 2 (Dilla) – Modul 4: Panel Mahasiswa
 - Dikerjakan: Branch `fitur/mahasiswa-modul4` dari `main` terbaru. Membuat `components/MahasiswaAkun.tsx`: (1) kartu profil dari `useAuth()` (nama, email, role); (2) **Token Ujian** key `token_ujian`: Simpan/Tampilkan/Hapus dengan cabang `Platform.OS === "web"` → localStorage, native → `setItemAsync`/`getItemAsync`/`deleteItemAsync`, `try/catch`, pesan status, validasi input tidak kosong (`.trim()`), `autoCapitalize="none"`; (3) **ubah nama** `supabase.auth.updateUser({ data: { nama: namaBersih } })` dengan validasi input tidak kosong (`.trim()`), `loadingNama`, `ActivityIndicator`, `disabled`, cek `{ error }` → Alert; kartu profil berubah otomatis lewat event `USER_UPDATED` di `onAuthStateChange`; (4) **Sign Out** dengan loading sendiri, memanggil `signOut()` dari `useAuth()` tanpa router. `app/mahasiswa.tsx`: `<MahasiswaAkun />` dirender di atas `<MahasiswaSection />`; guard role (`useEffect` + `router.replace("/" + role)` jika bukan mahasiswa, teks "Akses ditolak: halaman khusus mahasiswa") dan tombol Kembali (`canGoBack()` → `router.back()`, fallback Alert jika stack kosong untuk mencegah infinite redirect atau `GO_BACK was not handled`). Fitur Modul 1–3 Mahasiswa tetap berfungsi. `tsc --noEmit` lolos.
