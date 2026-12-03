@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors, styles } from "../constants/styles"; // external style
 import MahasiswaSection from "../components/MahasiswaSection";
 import MahasiswaAkun from "../components/MahasiswaAkun";
+import MahasiswaBerkas from "../components/MahasiswaBerkas";
 import { useAuth } from "../context/AuthContext";
 
 export default function Mahasiswa() {
@@ -47,6 +48,7 @@ export default function Mahasiswa() {
     <ScrollView style={styles.container}>
       {/* Modul 4: profil Mahasiswa, Token Ujian, ubah nama, Sign Out */}
       <MahasiswaAkun />
+      <MahasiswaBerkas />
 
       {/* Modul 1–3 */}
       <MahasiswaSection />

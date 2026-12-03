@@ -4,11 +4,19 @@
 
 > **ATURAN KETAT (berlaku semua anggota):** hanya gunakan sintaks yang ada contohnya di Modul 1, 2, atau 3 (lihat README "Batas materi Modul 1 – 3" dan "Batas materi Modul 4"). Jika tidak ada di modul, jangan dipakai walaupun benar secara React Native.
 
+## [2026-12-03] Anggota 2 (Dilla) — Modul 5: Berkas Mahasiswa
+- Dikerjakan: Membuat `components/MahasiswaBerkas.tsx` dengan `expo-document-picker` untuk memilih satu berkas, menampilkan nama, ukuran byte, MIME type, dan URI; pemilihan sukses memicu notifikasi haptics. Tombol Hapus Berkas mengosongkan state dan memicu getaran ringan. Jika pemilihan dibatalkan, state tidak berubah. Komponen dirender di antara `<MahasiswaAkun />` dan `<MahasiswaSection />`.
+- File diubah: components/MahasiswaBerkas.tsx (baru), app/mahasiswa.tsx, README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: Library device access dari modul (`expo-document-picker`) dan library device access lain (`expo-haptics`). PDF, jawab pertanyaan, dan modifikasi kode masih untuk dikerjakan.
+- Catatan keamanan: tidak ada package baru; berkas hanya dipilih untuk ditampilkan di perangkat dan tidak dikirim ke server; `.env` tidak dibaca atau diubah; tidak ada secret di kode.
+- Saran pesan commit: `feat: tambahkan pemilih berkas dan haptics di panel mahasiswa`
+- Langkah berikutnya: jalankan `npx tsc --noEmit`, lalu tes manual di Expo Go: pilih berkas dan pastikan empat info muncul serta HP bergetar; batalkan pemilihan dan pastikan tidak error; hapus berkas dan pastikan info hilang serta HP bergetar. PDF dikerjakan belakangan.
+
 ## Status Rubrik Modul 5
 | Poin rubrik | Anggota 1 (Admin) | Anggota 2 (Mahasiswa) | Anggota 3 (Dosen) |
 |---|---|---|---|
-| Library device access dari modul | [x] (`expo-camera`) | [ ] (`expo-document-picker`) | [ ] (`expo-location`) |
-| Library device access lain | [x] (`expo-battery`) | [ ] (`expo-haptics`) | [ ] (`expo-clipboard`) |
+| Library device access dari modul | [x] (`expo-camera`) | [x] (`expo-document-picker`) | [ ] (`expo-location`) |
+| Library device access lain | [x] (`expo-battery`) | [x] (`expo-haptics`) | [ ] (`expo-clipboard`) |
 | Dokumentasi PDF 5–10 halaman (dikerjakan belakangan) | [ ] | [ ] | [ ] |
 | Jawab pertanyaan (saat demo) | [ ] | [ ] | [ ] |
 | Modifikasi kode (saat demo) | [ ] | [ ] | [ ] |

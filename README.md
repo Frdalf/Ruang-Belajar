@@ -105,7 +105,7 @@ Project memakai app/ di root (template blank-typescript), bukan src/app.
 | `components/MahasiswaAkun.tsx` | Modul 4 Mahasiswa: kartu profil (`useAuth()`), Token Ujian `token_ujian` (SecureStore, Simpan/Tampilkan/Hapus), ubah nama (`updateUser` data + loading), Sign Out (loading) |
 | `docs/modul5/` | `MATERI_MODUL5.md` (ringkasan materi Modul 5) & `RENCANA_MODUL5.md` (keputusan tim, pembagian, pola kode acuan, checklist tes) |
 | `components/AdminKamera.tsx` | Modul 5 Admin: kamera `expo-camera` (`useCameraPermissions` + early return izin, `CameraView` tinggi 300, tombol Balik Kamera) & Info Baterai `expo-battery` (`getBatteryLevelAsync`, -1 = tidak tersedia) |
-| `components/MahasiswaBerkas.tsx` | Modul 5 Mahasiswa (belum dibuat): pilih berkas `expo-document-picker` + `expo-haptics` |
+| `components/MahasiswaBerkas.tsx` | Modul 5 Mahasiswa: pilih berkas dengan `expo-document-picker`, tampilkan empat info file, dan haptics saat pilih/hapus |
 | `components/DosenLokasi.tsx` | Modul 5 Dosen (belum dibuat): lokasi `expo-location` + salin `expo-clipboard` |
 | `docs/modul3/` | `MATERI_MODUL3.md` (transkripsi materi Modul 3) & `RENCANA_MODUL3.md` (keputusan tim, pembagian, pola kode acuan) |
 | `types/api.ts` | Interface response API: `ApiResponse<T>` (generic) + `ApiUser`/`ApiUsersResponse`, `ApiTodo`/`ApiTodosResponse`, `ApiPost`/`ApiPostsResponse` (DummyJSON) |
