@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors, styles } from "../constants/styles"; // external style
 import AdminSection from "../components/AdminSection";
 import AdminAkun from "../components/AdminAkun";
+import AdminKamera from "../components/AdminKamera";
 import { useAuth } from "../context/AuthContext";
 
 export default function Admin() {
@@ -45,6 +46,9 @@ export default function Admin() {
     <ScrollView style={styles.container}>
       {/* Modul 4: profil, PIN Admin, update jabatan, Sign Out */}
       <AdminAkun />
+
+      {/* Modul 5: kamera (expo-camera) + info baterai (expo-battery) */}
+      <AdminKamera />
 
       {/* Modul 1–3 */}
       <AdminSection />

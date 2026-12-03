@@ -134,6 +134,7 @@ const cekBaterai = async () => {
 - [ ] Tekan tombol → popup izin OS → izinkan → preview kamera tampil (tinggi 300)
 - [ ] "Balik Kamera" → berpindah kamera depan/belakang
 - [ ] Halaman masih bisa di-scroll sampai tombol Kembali
+- [ ] Kartu Info Baterai sudah tampil SEBELUM izin kamera diberikan (juga saat izin ditolak)
 - [ ] "Cek Baterai" → persentase tampil; di web/simulator → "Tidak tersedia di perangkat ini"
 
 **Mahasiswa (Dilla)**

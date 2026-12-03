@@ -86,7 +86,7 @@ Project memakai app/ di root (template blank-typescript), bukan src/app.
 |---|---|
 | `app/_layout.tsx` | Root layout: `AuthProvider` + `RootLayoutNav` (guard `useSegments()`: loading → `ActivityIndicator`, belum login → `/login`, sudah login → panel role) + `<Stack.Screen>` untuk (auth)/login, index, admin, mahasiswa, & dosen |
 | `app/index.tsx` | Halaman Home: header + "Mengarahkan ke panel..." (Modul 4: tombol panel dihapus, guard yang mengarahkan sesuai role) |
-| `app/admin.tsx` | Halaman Panel Admin: guard role (`router.replace("/" + role)` jika bukan admin), `<AdminAkun />` (di atas) + `<AdminSection />`, tombol Kembali (`canGoBack()` → `router.back()`) |
+| `app/admin.tsx` | Halaman Panel Admin: guard role (`router.replace("/" + role)` jika bukan admin), `<AdminAkun />` (di atas) + `<AdminKamera />` (Modul 5) + `<AdminSection />`, tombol Kembali (`canGoBack()` → `router.back()`) |
 | `app/mahasiswa.tsx` | Halaman Panel Mahasiswa: guard role (`router.replace("/" + role)` jika bukan mahasiswa), `<MahasiswaAkun />` (di atas) + `<MahasiswaSection />`, tombol Kembali (`canGoBack()` → `router.back()`) |
 | `app/dosen.tsx` | Halaman Dosen: guard role (`router.replace("/" + role)` jika bukan dosen), `<DosenAkun />` (di atas) + `<DosenSection />`, tombol Kembali (`canGoBack()` → `router.back()`) |
 | `components/AdminSection.tsx` | Section admin: kartu statistik per role (loop `for`) & daftar user (`.map()`), badge role (switch + inline style), tombol Kelola User (Alert), toggle daftar user (`useState` + `useEffect`); Modul 3: data user dimuat lewat `muatUserLokal()` (`getUsersLokal().then().catch()`) dengan early return `Loading`/`ErrorMessage`, tombol "Simulasi Server Gagal" (demo `reject()`), dan section "User dari Server" dari DummyJSON lewat `muatUserApi` (`async`/`await` + `delay` + `getUsersApi`) |
@@ -104,7 +104,7 @@ Project memakai app/ di root (template blank-typescript), bukan src/app.
 | `components/DosenAkun.tsx` | Modul 4 Dosen: kartu profil (`useAuth()`), Kode Presensi `dosen_kode_presensi` (SecureStore, Simpan/Tampilkan/Hapus), ganti password (`updateUser` password + loading), Sign Out (loading) |
 | `components/MahasiswaAkun.tsx` | Modul 4 Mahasiswa: kartu profil (`useAuth()`), Token Ujian `token_ujian` (SecureStore, Simpan/Tampilkan/Hapus), ubah nama (`updateUser` data + loading), Sign Out (loading) |
 | `docs/modul5/` | `MATERI_MODUL5.md` (ringkasan materi Modul 5) & `RENCANA_MODUL5.md` (keputusan tim, pembagian, pola kode acuan, checklist tes) |
-| `components/AdminKamera.tsx` | Modul 5 Admin (belum dibuat): kamera `expo-camera` (izin + Balik Kamera) & info baterai `expo-battery` |
+| `components/AdminKamera.tsx` | Modul 5 Admin: kamera `expo-camera` (`useCameraPermissions` + early return izin, `CameraView` tinggi 300, tombol Balik Kamera) & Info Baterai `expo-battery` (`getBatteryLevelAsync`, -1 = tidak tersedia) |
 | `components/MahasiswaBerkas.tsx` | Modul 5 Mahasiswa (belum dibuat): pilih berkas `expo-document-picker` + `expo-haptics` |
 | `components/DosenLokasi.tsx` | Modul 5 Dosen (belum dibuat): lokasi `expo-location` + salin `expo-clipboard` |
 | `docs/modul3/` | `MATERI_MODUL3.md` (transkripsi materi Modul 3) & `RENCANA_MODUL3.md` (keputusan tim, pembagian, pola kode acuan) |
