@@ -4,6 +4,14 @@
 
 > **ATURAN KETAT (berlaku semua anggota):** hanya gunakan sintaks yang ada contohnya di Modul 1, 2, atau 3 (lihat README "Batas materi Modul 1 – 3" dan "Batas materi Modul 4"). Jika tidak ada di modul, jangan dipakai walaupun benar secara React Native.
 
+## [2026-12-03] Anggota 3 (Ismail) — Modul 5: Lokasi Kelas & Clipboard Dosen
+- Dikerjakan: Membuat `components/DosenLokasi.tsx` dengan gaya file Modul 5 (table of contents, section 1.1–1.3 dan 2.1–2.3) serta komentar bahasa Indonesia: (1) **Lokasi Kelas** (`expo-location`): tombol "Catat Lokasi Kelas" memanggil `async catatLokasi` → `Location.requestForegroundPermissionsAsync()` dengan destructuring `{ status }` → jika `status !== "granted"` tampil `Alert.alert("Error", "Permission denied")` dan `return` → jika diizinkan memanggil `Location.getCurrentPositionAsync({})`, simpan ke state `lokasi: Location.LocationObject | null`, tampilkan `latitude`, `longitude`, dan `accuracy` lewat conditional rendering `{lokasi && (...)}`. (2) **Clipboard** (`expo-clipboard`): tombol "Salin Koordinat" (hanya tampil saat `lokasi` ada) memanggil `Clipboard.setStringAsync` dengan teks `latitude, longitude` dan menampilkan pesan sukses lewat state `pesan`; tombol "Tempel dari Clipboard" memanggil `Clipboard.getStringAsync()` dan menampilkan hasilnya lewat state `hasilTempel`. `app/dosen.tsx`: merender `<DosenLokasi />` di bawah `<DosenAkun />` dan di atas `<DosenSection />`.
+- File diubah: components/DosenLokasi.tsx (baru), app/dosen.tsx, README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: Library device access dari modul (`expo-location`) dan library device access lain (`expo-clipboard`). PDF, jawab pertanyaan, dan modifikasi kode belum (PDF belakangan, dua lainnya saat demo).
+- Catatan keamanan: tidak ada package baru; koordinat hanya dibaca dan disalin secara lokal di perangkat (tidak dikirim ke server); `.env` tidak dibaca atau diubah; tidak ada secret di kode.
+- Saran pesan commit: `feat: tambahkan DosenLokasi dengan lokasi GPS (expo-location) dan clipboard (expo-clipboard)`
+- Langkah berikutnya: jalankan `npm install` (tanpa flag, karena `node_modules` belum terpasang) lalu `npx tsc --noEmit`, lanjut tes manual di Expo Go (izinkan lokasi, tolak izin, salin koordinat, lalu tempel), push + PR `fitur/dosen-modul5` → `main`. PDF dikerjakan belakangan.
+
 ## [2026-12-03] Anggota 2 (Dilla) — Modul 5: Berkas Mahasiswa
 - Dikerjakan: Membuat `components/MahasiswaBerkas.tsx` dengan `expo-document-picker` untuk memilih satu berkas, menampilkan nama, ukuran byte, MIME type, dan URI; pemilihan sukses memicu notifikasi haptics. Tombol Hapus Berkas mengosongkan state dan memicu getaran ringan. Jika pemilihan dibatalkan, state tidak berubah. Komponen dirender di antara `<MahasiswaAkun />` dan `<MahasiswaSection />`.
 - File diubah: components/MahasiswaBerkas.tsx (baru), app/mahasiswa.tsx, README.md, PROGRES.md
@@ -15,8 +23,8 @@
 ## Status Rubrik Modul 5
 | Poin rubrik | Anggota 1 (Admin) | Anggota 2 (Mahasiswa) | Anggota 3 (Dosen) |
 |---|---|---|---|
-| Library device access dari modul | [x] (`expo-camera`) | [x] (`expo-document-picker`) | [ ] (`expo-location`) |
-| Library device access lain | [x] (`expo-battery`) | [x] (`expo-haptics`) | [ ] (`expo-clipboard`) |
+| Library device access dari modul | [x] (`expo-camera`) | [x] (`expo-document-picker`) | [x] (`expo-location`) |
+| Library device access lain | [x] (`expo-battery`) | [x] (`expo-haptics`) | [x] (`expo-clipboard`) |
 | Dokumentasi PDF 5–10 halaman (dikerjakan belakangan) | [ ] | [ ] | [ ] |
 | Jawab pertanyaan (saat demo) | [ ] | [ ] | [ ] |
 | Modifikasi kode (saat demo) | [ ] | [ ] | [ ] |
