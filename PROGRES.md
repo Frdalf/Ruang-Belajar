@@ -7,8 +7,8 @@
 ## Status Rubrik Modul 5
 | Poin rubrik | Anggota 1 (Admin) | Anggota 2 (Mahasiswa) | Anggota 3 (Dosen) |
 |---|---|---|---|
-| Library device access dari modul | [ ] (`expo-camera`) | [ ] (`expo-document-picker`) | [ ] (`expo-location`) |
-| Library device access lain | [ ] (`expo-battery`) | [ ] (`expo-haptics`) | [ ] (`expo-clipboard`) |
+| Library device access dari modul | [x] (`expo-camera`) | [ ] (`expo-document-picker`) | [ ] (`expo-location`) |
+| Library device access lain | [x] (`expo-battery`) | [ ] (`expo-haptics`) | [ ] (`expo-clipboard`) |
 | Dokumentasi PDF 5–10 halaman (dikerjakan belakangan) | [ ] | [ ] | [ ] |
 | Jawab pertanyaan (saat demo) | [ ] | [ ] | [ ] |
 | Modifikasi kode (saat demo) | [ ] | [ ] | [ ] |
@@ -43,6 +43,15 @@
 | Inline & external style | [x] | [x] | [x] |
 
 ---
+
+## [2026-12-03] Anggota 1 (Farid) – Modul 5 Fase B: Kamera & Baterai Admin
+- Dikerjakan: Branch `fitur/admin-modul5`. Membuat `components/AdminKamera.tsx` dengan gaya file Modul 5 (table of contents, 1.1–1.3, 2.1–2.4): (1) **Kamera** `expo-camera`: `useCameraPermissions()` → early return `<View />` saat izin dimuat dan kartu "Aplikasi membutuhkan akses kamera" + tombol "Beri Izin Kamera" saat belum diizinkan; `CameraView` di dalam View `height: 300` (aman di ScrollView); state `facing` default `"back"` + tombol "Balik Kamera" (`toggleCameraFacing`, functional update). (2) **Info Baterai** `expo-battery`: tombol "Cek Baterai" → `async cekBaterai` → `await Battery.getBatteryLevelAsync()` → state `level: number | null` → `{level !== null && (...)}` menampilkan persen atau "Tidak tersedia di perangkat ini" jika `-1`. `app/admin.tsx`: `<AdminKamera />` dirender di bawah `<AdminAkun />`, di atas `<AdminSection />`. `tsc --noEmit` lolos, `expo install --check` bersih.
+- File diubah: components/AdminKamera.tsx (baru), app/admin.tsx, README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: Library device access dari modul (`expo-camera`); Library device access lain (`expo-battery`). PDF, jawab pertanyaan, dan modifikasi kode belum (PDF belakangan, dua lainnya saat demo).
+- Catatan keamanan: tidak ada package baru; tidak ada foto yang diambil/disimpan (hanya preview); tidak ada secret di kode.
+- Catatan perilaku (perbaikan): kartu Info Baterai disimpan di variabel JSX `kartuBaterai` yang dibuat sebelum early return pertama, lalu dirender di ketiga return (izin loading, izin belum diberikan, main render). Info baterai kini selalu tampil walaupun izin kamera belum diberikan; pola early return kamera tetap. Semua hook tetap di atas semua return. `tsc --noEmit` lolos.
+- Saran pesan commit: `feat: tambahkan AdminKamera dengan kamera (expo-camera) dan info baterai (expo-battery)`
+- Belum selesai / langkah berikutnya: Farid tes manual di Expo Go (checklist Admin di RENCANA_MODUL5.md), push + PR `fitur/admin-modul5` → `main`; susun PDF.
 
 ## [2026-12-03] Anggota 1 (Farid) – Modul 5 Fase A: fondasi Device Access
 - Dikerjakan: `npx expo install expo-camera expo-location expo-document-picker expo-battery expo-haptics expo-clipboard` (expo-camera ~58.0.14, expo-location ~58.0.24, expo-document-picker ~58.0.5, expo-battery ~58.0.4, expo-haptics ~58.0.8, expo-clipboard ~58.0.4). `npx expo install --fix` menyamakan versi patch package lama (expo-linking ~58.0.17, expo-router ~58.0.34, expo-status-bar ~58.0.5; config plugin `expo-status-bar` otomatis ditambahkan ke app.json). `app.json`: config plugin `expo-camera` (`cameraPermission`) dan `expo-location` (`locationWhenInUsePermission`) dengan teks izin bahasa Indonesia; plugin `expo-router` & `expo-secure-store` tetap. `docs/modul5/MATERI_MODUL5.md` sudah ada (tidak diubah). Membuat `docs/modul5/RENCANA_MODUL5.md` (keputusan tim, pembagian, urutan kerja, batas materi Modul 5, pola kode acuan, peta rubrik, Definition of done, checklist tes per anggota). README: tujuan Modul 5, langkah pertama Modul 5, file baru & pemilik, pembagian Modul 5, batas materi Modul 5. PROGRES: tabel "Status Rubrik Modul 5". `npm install` bersih tanpa flag, `npx expo install --check` bersih ("Dependencies are up to date"), `tsc --noEmit` lolos.
