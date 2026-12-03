@@ -1,7 +1,7 @@
 # UMM Class
 
 Aplikasi LMS sederhana ala Google Classroom untuk mahasiswa UMM, dibuat untuk
-**Praktikum Pemrograman Mobile – Modul 1 sampai Modul 4** (Lab Informatika UMM).
+**Praktikum Pemrograman Mobile – Modul 1 sampai Modul 5** (Lab Informatika UMM).
 - Tujuan Modul 1: UI statis dengan komponen dasar React Native, styling
   (internal/external/inline), dan TypeScript dasar (type, interface, function, loop,
   array of objects).
@@ -12,6 +12,9 @@ Aplikasi LMS sederhana ala Google Classroom untuk mahasiswa UMM, dibuat untuk
   yang hasilnya disimpan ke object ber-interface.
 - Tujuan Modul 4: autentikasi Supabase (sign up/in/out), sesi tersimpan aman di
   `expo-secure-store`, `AuthContext` global dengan sesi real-time, dan route guard.
+- Tujuan Modul 5: Native Device Access dan permission. Tiap anggota memakai 1 library
+  device access dari modul (`expo-camera` / `expo-document-picker` / `expo-location`) dan
+  1 library device access lain (`expo-battery` / `expo-haptics` / `expo-clipboard`).
 
 Stack: React Native + Expo SDK 58 (Expo Router) + TypeScript. Expo Go di HP harus versi SDK 58.
 
@@ -19,6 +22,7 @@ Stack: React Native + Expo SDK 58 (Expo Router) + TypeScript. Expo Go di HP haru
 > membuka file lain. Kedua file ini sudah merangkum isi project.
 > Untuk Modul 3, lanjut baca `docs/modul3/MATERI_MODUL3.md` dan `docs/modul3/RENCANA_MODUL3.md`.
 > Untuk Modul 4, lanjut baca `docs/modul4/MATERI_MODUL4.md` dan `docs/modul4/RENCANA_MODUL4.md`.
+> Untuk Modul 5, lanjut baca `docs/modul5/MATERI_MODUL5.md` dan `docs/modul5/RENCANA_MODUL5.md`.
 
 ## Cara menjalankan
 ```bash
@@ -41,6 +45,15 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...          # publishable/anon key
 ```
 - Setelah mengubah `.env`, jalankan `npx expo start -c` (hapus cache).
 - **Jangan** pernah memakai `service_role`/secret key (`sb_secret_...`) dan jangan commit `.env`.
+
+## Langkah pertama anggota lain (Modul 5, setelah PR fondasi Modul 5 di-merge)
+Semua package Modul 5 sudah dipasang Farid. **Jangan memasang package sendiri**, cukup `npm install`.
+```bash
+git checkout main && git pull && npm install   # tanpa flag
+git checkout -b fitur/mahasiswa-modul5          # Dilla
+git checkout -b fitur/dosen-modul5              # Ismail
+npx expo start -c                               # tes di Expo Go (HP asli)
+```
 
 ## Langkah pertama anggota lain (Modul 4, setelah PR fitur/fondasi-modul4 di-merge)
 ```bash
@@ -90,6 +103,10 @@ Project memakai app/ di root (template blank-typescript), bukan src/app.
 | `components/AdminAkun.tsx` | Modul 4 Admin: kartu profil (`useAuth()`, + jabatan), PIN Admin `admin_pin` (SecureStore, Simpan/Tampilkan/Hapus), update jabatan (`updateUser` data + loading), Sign Out (loading) |
 | `components/DosenAkun.tsx` | Modul 4 Dosen: kartu profil (`useAuth()`), Kode Presensi `dosen_kode_presensi` (SecureStore, Simpan/Tampilkan/Hapus), ganti password (`updateUser` password + loading), Sign Out (loading) |
 | `components/MahasiswaAkun.tsx` | Modul 4 Mahasiswa: kartu profil (`useAuth()`), Token Ujian `token_ujian` (SecureStore, Simpan/Tampilkan/Hapus), ubah nama (`updateUser` data + loading), Sign Out (loading) |
+| `docs/modul5/` | `MATERI_MODUL5.md` (ringkasan materi Modul 5) & `RENCANA_MODUL5.md` (keputusan tim, pembagian, pola kode acuan, checklist tes) |
+| `components/AdminKamera.tsx` | Modul 5 Admin (belum dibuat): kamera `expo-camera` (izin + Balik Kamera) & info baterai `expo-battery` |
+| `components/MahasiswaBerkas.tsx` | Modul 5 Mahasiswa (belum dibuat): pilih berkas `expo-document-picker` + `expo-haptics` |
+| `components/DosenLokasi.tsx` | Modul 5 Dosen (belum dibuat): lokasi `expo-location` + salin `expo-clipboard` |
 | `docs/modul3/` | `MATERI_MODUL3.md` (transkripsi materi Modul 3) & `RENCANA_MODUL3.md` (keputusan tim, pembagian, pola kode acuan) |
 | `types/api.ts` | Interface response API: `ApiResponse<T>` (generic) + `ApiUser`/`ApiUsersResponse`, `ApiTodo`/`ApiTodosResponse`, `ApiPost`/`ApiPostsResponse` (DummyJSON) |
 | `utils/delay.ts` | `delay(ms): Promise<void>`, Promise yang di-`resolve()` setelah `setTimeout` (simulasi server lambat) |
@@ -105,9 +122,9 @@ Project memakai app/ di root (template blank-typescript), bukan src/app.
 ## Kepemilikan file
 | Anggota | File |
 |---|---|
-| Anggota 1 (Farid) | `.gitignore`, `README.md`, `PROGRES.md`, `constants/types.ts`, `constants/styles.ts`, `constants/data.ts` (array `users`), `app/_layout.tsx`, `app/index.tsx`, `app/admin.tsx`, `components/AdminSection.tsx`, fondasi Modul 3 (`docs/modul3/`, `types/api.ts`, `utils/delay.ts`, `services/api.ts`, `components/Loading.tsx`, `components/ErrorMessage.tsx`), `services/adminService.ts`, fondasi Modul 4 (`docs/modul4/`, `.env.example`, `lib/supabase.ts`, `context/AuthContext.tsx`, `app/(auth)/login.tsx`), `components/AdminAkun.tsx` |
-| Anggota 2 (Dilla) | `app/mahasiswa.tsx`, `components/MahasiswaSection.tsx`, `constants/data.ts` (array `kelasList` & `tugasList`), `services/mahasiswaService.ts`, `components/MahasiswaAkun.tsx` |
-| Anggota 3 (Ismail)| `app/dosen.tsx`, `components/DosenSection.tsx` (memakai `kelasList` & `tugasList`, tidak mengisinya), `services/dosenService.ts`, `components/DosenAkun.tsx` |
+| Anggota 1 (Farid) | `.gitignore`, `README.md`, `PROGRES.md`, `constants/types.ts`, `constants/styles.ts`, `constants/data.ts` (array `users`), `app/_layout.tsx`, `app/index.tsx`, `app/admin.tsx`, `components/AdminSection.tsx`, fondasi Modul 3 (`docs/modul3/`, `types/api.ts`, `utils/delay.ts`, `services/api.ts`, `components/Loading.tsx`, `components/ErrorMessage.tsx`), `services/adminService.ts`, fondasi Modul 4 (`docs/modul4/`, `.env.example`, `lib/supabase.ts`, `context/AuthContext.tsx`, `app/(auth)/login.tsx`), `components/AdminAkun.tsx`, fondasi Modul 5 (`docs/modul5/`, `app.json`, `package.json`, `package-lock.json`), `components/AdminKamera.tsx` |
+| Anggota 2 (Dilla) | `app/mahasiswa.tsx`, `components/MahasiswaSection.tsx`, `constants/data.ts` (array `kelasList` & `tugasList`), `services/mahasiswaService.ts`, `components/MahasiswaAkun.tsx`, `components/MahasiswaBerkas.tsx` |
+| Anggota 3 (Ismail)| `app/dosen.tsx`, `components/DosenSection.tsx` (memakai `kelasList` & `tugasList`, tidak mengisinya), `services/dosenService.ts`, `components/DosenAkun.tsx`, `components/DosenLokasi.tsx` |
 
 File fondasi Modul 3 & Modul 4 dipakai (di-import) semua anggota, tetapi hanya diubah Anggota 1.
 
@@ -187,6 +204,19 @@ disimpan di `user_metadata`. Setelah login, Home otomatis mengarahkan ke panel s
 | Secure Token Storage | PIN Admin (`admin_pin`) | Token Ujian (`token_ujian`) | Kode Presensi (`kode_presensi`) |
 | Aksi `updateUser` | jabatan (`data`) | nama (`data`) | password |
 | Guard role | `app/admin.tsx` | `app/mahasiswa.tsx` | `app/dosen.tsx` |
+
+## Pembagian Modul 5 (Device Access)
+Detail lengkap + pola kode acuan: `docs/modul5/RENCANA_MODUL5.md`. Komponen baru dirender
+di bawah `<Role>Akun />` dan di atas `<Role>Section />`. Dilla dan Ismail memakai prompt
+mandiri dan **tidak boleh memasang package sendiri** (semua sudah dipasang di fondasi).
+
+| | Anggota 1 – Farid (Admin) | Anggota 2 – Dilla (Mahasiswa) | Anggota 3 – Ismail (Dosen) |
+|---|---|---|---|
+| Branch | `fitur/admin-modul5` | `fitur/mahasiswa-modul5` | `fitur/dosen-modul5` |
+| Komponen baru | `components/AdminKamera.tsx` | `components/MahasiswaBerkas.tsx` | `components/DosenLokasi.tsx` |
+| Library dari modul | `expo-camera` | `expo-document-picker` | `expo-location` |
+| Library tambahan | `expo-battery` | `expo-haptics` | `expo-clipboard` |
+| Dirender di halaman | `app/admin.tsx` | `app/mahasiswa.tsx` | `app/dosen.tsx` |
 
 ## Kontrak data (`constants/types.ts`)
 Jangan diubah tanpa mengabari tim.
@@ -285,17 +315,34 @@ Ternary hanya untuk memilih **nilai**, bukan komponen/`null`
 & `@supabase/supabase-js`, tabel/SQL baru (`supabase.from`), `service_role`/secret key,
 hardcode URL/key, commit `.env`, ternary komponen, dan semua larangan lama di atas.
 
+## Batas materi Modul 5 (tambahan)
+**Boleh (ada contohnya di `docs/modul5/MATERI_MODUL5.md`):**
+- `expo-camera`: `CameraView` (`style`, `facing`), `CameraType`, `useCameraPermissions()`, `permission.granted`
+- `expo-location`: `requestForegroundPermissionsAsync()` + `{ status }`, `getCurrentPositionAsync({})`, `LocationObject`
+- `expo-document-picker`: `getDocumentAsync()`, `result.canceled`, `result.assets[0]`, `DocumentPickerAsset`
+- Early return untuk izin (`if (!permission) return <View />;`), `{x && (...)}`, state `X | null`,
+  functional update `setFacing((current) => ...)`
+- Gaya file: table of contents + section `// 1.1 IMPORT SECTION`, `// 1.2 EXPORT DEFAULT FUNCTION`
+  (`// 2.1 STATE`, `// 2.2 FUNCTIONS`, `// 2.3 CONDITIONAL RENDERING`, `// 2.4 MAIN RENDER`), `// 1.3 STYLESHEET SECTION`
+- Library tambahan (dari docs.expo.dev, seminimal mungkin): `expo-battery` (`getBatteryLevelAsync`),
+  `expo-haptics`, `expo-clipboard` (`setStringAsync`)
+
+**Tetap dilarang:** package selain 6 package Modul 5 (`expo-camera`, `expo-location`,
+`expo-document-picker`, `expo-battery`, `expo-haptics`, `expo-clipboard`), memasang package
+tanpa Farid, `--legacy-peer-deps`/`--force`, ternary komponen, dan semua larangan Modul 1–4.
+Kamera di dalam `ScrollView` wajib diberi tinggi tetap (mis. `height: 300`), kalau tidak layar kamera kosong.
+
 ## Aturan keamanan
 - Tidak ada secret di repo. Sejak Modul 4, credential Supabase (URL + publishable/anon key) hanya ada di `.env` lokal (di-ignore); repo hanya memuat `.env.example` dengan nilai kosong. Dilarang memakai `service_role`/secret key.
 - Hanya data fiktif (lihat aturan data dummy di atas).
 - Install package hanya lewat `npx expo install <pkg>` dan atas persetujuan tim.
   Setelah install, jalankan `npm audit`; **jangan** `npm audit fix --force`.
-  (5 temuan audit moderate saat ini (glob, minimatch) berasal dari dependency Expo, bukan dari kode kita.)
+  (Per Modul 5: 8 temuan audit (cross-spawn, ws, node-forge, glob, minimatch, terser) berasal dari tooling Expo/Metro, bukan dari kode kita. `npm audit fix` sengaja tidak dijalankan.)
 - Commit `package-lock.json`. Jangan commit `node_modules/`, `.env*`, atau file kunci (lihat `.gitignore`).
 - Dilarang: `eval()`, `new Function()`, memuat kode dari remote, `dangerouslySetInnerHTML`.
 
 ## Konvensi Git
-- Branch per fitur: `fitur/admin`, `fitur/mahasiswa`, `fitur/dosen` (Modul 2: akhiran `-modul2`, Modul 3: `-modul3`, Modul 4: `-modul4`), lalu Pull Request ke `main`.
+- Branch per fitur: `fitur/admin`, `fitur/mahasiswa`, `fitur/dosen` (Modul 2: akhiran `-modul2`, Modul 3: `-modul3`, Modul 4: `-modul4`, Modul 5: `-modul5`), lalu Pull Request ke `main`.
 - Commit dilakukan sendiri oleh tiap anggota (kontribusi dinilai dari commit).
 - Satu langkah = satu commit. Format pesan:
   `feat:` fitur/file baru · `fix:` perbaikan · `docs:` dokumentasi · `style:` styling · `chore:` setup/konfigurasi
