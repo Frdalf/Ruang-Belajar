@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors, styles } from "../constants/styles"; // external style
 import DosenSection from "../components/DosenSection";
 import DosenAkun from "../components/DosenAkun";
+import DosenLokasi from "../components/DosenLokasi";
 import { useAuth } from "../context/AuthContext";
 
 export default function Dosen() {
@@ -44,6 +45,9 @@ export default function Dosen() {
     <ScrollView style={styles.container}>
       {/* Modul 4: profil Dosen, kode presensi, ganti password, Sign Out */}
       <DosenAkun />
+
+      {/* Modul 5: lokasi GPS kelas dan salin/tempel clipboard */}
+      <DosenLokasi />
 
       {/* Modul 1–3 */}
       <DosenSection />
