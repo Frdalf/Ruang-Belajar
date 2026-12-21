@@ -1,8 +1,27 @@
-# PROGRES – UMM Class (Modul 1–5)
+# PROGRES – UMM Class (Modul 1–6)
 
 > Agent/anggota: baca README.md dan file ini SEBELUM membuka file lain.
 
 > **ATURAN KETAT (berlaku semua anggota):** hanya gunakan sintaks yang ada contohnya di Modul 1, 2, atau 3 (lihat README "Batas materi Modul 1 – 3" dan "Batas materi Modul 4"). Jika tidak ada di modul, jangan dipakai walaupun benar secara React Native.
+
+## [2026-12-21] Anggota 1 (Farid) – Modul 6 Fase A: fondasi Push Notification
+- Dikerjakan: Branch `fitur/fondasi-modul6`. Langkah manual Farid: memasang `expo-notifications` ~58.1.12, `expo-device` ~58.0.5, `expo-dev-client` ~58.0.23; `app.json` (`android.package`, `android.googleServicesFile`, plugin `expo-notifications`, `extra.eas.projectId`), `eas.json`, `google-services.json`. Agent: `lib/notificationService.ts` (`registerForPushNotificationsAsync()` 4 langkah: `Device.isDevice` → channel Android `default` hanya `name` + `importance: MAX` dalam try/catch + `console.warn` → izin `getPermissionsAsync`/`requestPermissionsAsync` → `getExpoPushTokenAsync({ projectId })`, return `.data`). `app/_layout.tsx`: `setNotificationHandler` di tingkat atas file dalam `if (Platform.OS !== "web")` (`shouldShowBanner`, `shouldShowList`, `shouldPlaySound` true, `shouldSetBadge` false); guard root/AuthProvider/Stack tidak diubah; listener belum dibuat (tugas Ismail). `.gitignore`: `*firebase-adminsdk*.json`. Dokumen `docs/modul6/MATERI_MODUL6.md` & `RENCANA_MODUL6.md`, README (tujuan, development build, langkah pertama, pembagian, batas materi Modul 6). `tsc --noEmit` lolos.
+- File diubah: package.json, package-lock.json, app.json, eas.json (baru), google-services.json (baru), .gitignore, lib/notificationService.ts (baru), app/_layout.tsx, docs/modul6/MATERI_MODUL6.md (baru), docs/modul6/RENCANA_MODUL6.md (baru), README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: – (fondasi; dicentang per anggota setelah komponen masing-masing selesai)
+- Catatan keamanan: `google-services.json` berisi konfigurasi publik Firebase (boleh di-commit); kunci Admin SDK di-ignore. `.env` tidak diubah. `npm audit fix` tidak dijalankan.
+- Catatan `npx expo install --check`: 3 package baru sesuai, tetapi 7 package lama tertinggal versi patch (expo ~58.1.4, expo-camera ~58.0.15, expo-router ~58.1.1, expo-secure-store ~58.0.4, expo-status-bar ~58.0.6, react-native 0.88.2, react-native-screens ~4.31.0). Belum di-`--fix` (keputusan Farid; jika di-fix, APK development build perlu dibuat ulang).
+- Saran pesan commit: `chore: pasang expo-notifications & expo-device dan notification service Modul 6` lalu `docs: tambahkan materi dan rencana Modul 6`
+- Belum selesai / langkah berikutnya: Farid tes development build (checklist Fondasi di RENCANA_MODUL6.md), push + PR → merge → bagikan APK ke Dilla & Ismail; lalu `fitur/admin-modul6`.
+
+## Status Rubrik Modul 6
+| Kelompok | Poin | Pemilik | Status |
+|---|---|---|---|
+| Fondasi | Package, development build, FCM, `notificationService`, `setNotificationHandler` | Farid | [x] |
+| Push token | 4 langkah token + tes kirim dari expo.dev/notifications | Farid (Admin) | [ ] |
+| Notifikasi lokal | `scheduleNotificationAsync` (null / TIME_INTERVAL / DAILY) + `cancelScheduledNotificationAsync` | Dilla (Mahasiswa) | [ ] |
+| Listener | 3 API listener + cleanup `.remove()` | Ismail (Dosen) | [ ] |
+| Dokumentasi PDF (belakangan) | per anggota | Semua | [ ] |
+| Jawab pertanyaan & modifikasi kode (saat demo) | per anggota | Semua | [ ] |
 
 ## [2026-12-03] Anggota 3 (Ismail) — Modul 5: Lokasi Kelas & Clipboard Dosen
 - Dikerjakan: Membuat `components/DosenLokasi.tsx` dengan gaya file Modul 5 (table of contents, section 1.1–1.3 dan 2.1–2.3) serta komentar bahasa Indonesia: (1) **Lokasi Kelas** (`expo-location`): tombol "Catat Lokasi Kelas" memanggil `async catatLokasi` → `Location.requestForegroundPermissionsAsync()` dengan destructuring `{ status }` → jika `status !== "granted"` tampil `Alert.alert("Error", "Permission denied")` dan `return` → jika diizinkan memanggil `Location.getCurrentPositionAsync({})`, simpan ke state `lokasi: Location.LocationObject | null`, tampilkan `latitude`, `longitude`, dan `accuracy` lewat conditional rendering `{lokasi && (...)}`. (2) **Clipboard** (`expo-clipboard`): tombol "Salin Koordinat" (hanya tampil saat `lokasi` ada) memanggil `Clipboard.setStringAsync` dengan teks `latitude, longitude` dan menampilkan pesan sukses lewat state `pesan`; tombol "Tempel dari Clipboard" memanggil `Clipboard.getStringAsync()` dan menampilkan hasilnya lewat state `hasilTempel`. `app/dosen.tsx`: merender `<DosenLokasi />` di bawah `<DosenAkun />` dan di atas `<DosenSection />`.
