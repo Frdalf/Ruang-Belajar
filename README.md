@@ -1,7 +1,7 @@
 # UMM Class
 
 Aplikasi LMS sederhana ala Google Classroom untuk mahasiswa UMM, dibuat untuk
-**Praktikum Pemrograman Mobile – Modul 1 sampai Modul 5** (Lab Informatika UMM).
+**Praktikum Pemrograman Mobile – Modul 1 sampai Modul 6** (Lab Informatika UMM).
 - Tujuan Modul 1: UI statis dengan komponen dasar React Native, styling
   (internal/external/inline), dan TypeScript dasar (type, interface, function, loop,
   array of objects).
@@ -15,16 +15,29 @@ Aplikasi LMS sederhana ala Google Classroom untuk mahasiswa UMM, dibuat untuk
 - Tujuan Modul 5: Native Device Access dan permission. Tiap anggota memakai 1 library
   device access dari modul (`expo-camera` / `expo-document-picker` / `expo-location`) dan
   1 library device access lain (`expo-battery` / `expo-haptics` / `expo-clipboard`).
+- Tujuan Modul 6: Push Notification dengan `expo-notifications`: notifikasi lokal terjadwal,
+  Expo Push Token untuk push jarak jauh (FCM v1), dan listener lifecycle notifikasi.
 
 Stack: React Native + Expo SDK 58 (Expo Router) + TypeScript. Expo Go di HP harus versi SDK 58.
+Sejak Modul 6 aplikasi dijalankan lewat **development build** "UMM Class" (bukan Expo Go), lihat di bawah.
 
 > **Untuk AI agent / anggota baru:** baca README.md dan PROGRES.md dulu sebelum
 > membuka file lain. Kedua file ini sudah merangkum isi project.
 > Untuk Modul 3, lanjut baca `docs/modul3/MATERI_MODUL3.md` dan `docs/modul3/RENCANA_MODUL3.md`.
 > Untuk Modul 4, lanjut baca `docs/modul4/MATERI_MODUL4.md` dan `docs/modul4/RENCANA_MODUL4.md`.
 > Untuk Modul 5, lanjut baca `docs/modul5/MATERI_MODUL5.md` dan `docs/modul5/RENCANA_MODUL5.md`.
+> Untuk Modul 6, lanjut baca `docs/modul6/MATERI_MODUL6.md` dan `docs/modul6/RENCANA_MODUL6.md`.
 
-## Cara menjalankan
+## Cara menjalankan (Modul 6: development build)
+Push jarak jauh tidak didukung Expo Go Android sejak SDK 53, jadi project memakai
+development build (APK dari `eas build --profile development`) + Firebase FCM v1.
+```bash
+npm install          # tanpa flag
+npx expo start       # TANPA --go, lalu buka aplikasi "UMM Class" hasil build di HP
+```
+Build ulang APK hanya jika ada package native baru atau perubahan `app.json` (dilakukan Farid).
+
+## Cara menjalankan (Modul 1–5, Expo Go)
 ```bash
 npm install          # tanpa flag tambahan (jangan --legacy-peer-deps / --force)
 npx expo start --go  # scan QR dengan aplikasi Expo Go
@@ -45,6 +58,16 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...          # publishable/anon key
 ```
 - Setelah mengubah `.env`, jalankan `npx expo start -c` (hapus cache).
 - **Jangan** pernah memakai `service_role`/secret key (`sb_secret_...`) dan jangan commit `.env`.
+
+## Langkah pertama anggota lain (Modul 6, setelah PR fondasi Modul 6 di-merge)
+1. Instal APK **development build "UMM Class"** di HP Android (link dari Farid / halaman build di expo.dev).
+2. Jalankan:
+```bash
+git checkout main && git pull && npm install   # tanpa flag, jangan pasang package sendiri
+git checkout -b fitur/mahasiswa-modul6          # Dilla
+git checkout -b fitur/dosen-modul6              # Ismail
+npx expo start -c                               # TANPA --go, buka lewat app "UMM Class"
+```
 
 ## Langkah pertama anggota lain (Modul 5, setelah PR fondasi Modul 5 di-merge)
 Semua package Modul 5 sudah dipasang Farid. **Jangan memasang package sendiri**, cukup `npm install`.
@@ -84,7 +107,7 @@ Project memakai app/ di root (template blank-typescript), bukan src/app.
 
 | File | Fungsi |
 |---|---|
-| `app/_layout.tsx` | Root layout: `AuthProvider` + `RootLayoutNav` (guard `useSegments()`: loading → `ActivityIndicator`, belum login → `/login`, sudah login → panel role) + `<Stack.Screen>` untuk (auth)/login, index, admin, mahasiswa, & dosen |
+| `app/_layout.tsx` | Root layout: `setNotificationHandler` Modul 6 (tingkat atas file, dilewati di web) + `AuthProvider` + `RootLayoutNav` (guard `useSegments()`: loading → `ActivityIndicator`, belum login → `/login`, sudah login → panel role) + `<Stack.Screen>` untuk (auth)/login, index, admin, mahasiswa, & dosen |
 | `app/index.tsx` | Halaman Home: header + "Mengarahkan ke panel..." (Modul 4: tombol panel dihapus, guard yang mengarahkan sesuai role) |
 | `app/admin.tsx` | Halaman Panel Admin: guard role (`router.replace("/" + role)` jika bukan admin), `<AdminAkun />` (di atas) + `<AdminKamera />` (Modul 5) + `<AdminSection />`, tombol Kembali (`canGoBack()` → `router.back()`) |
 | `app/mahasiswa.tsx` | Halaman Panel Mahasiswa: guard role (`router.replace("/" + role)` jika bukan mahasiswa), `<MahasiswaAkun />` (di atas) + `<MahasiswaSection />`, tombol Kembali (`canGoBack()` → `router.back()`) |
@@ -116,13 +139,17 @@ Project memakai app/ di root (template blank-typescript), bukan src/app.
 | `services/dosenService.ts` | Custom async function `getKelasLokal(gagal)` (`new Promise` + `setTimeout` 1,5 detik, `resolve()` data `kelasList` / `reject()` jika gagal) & pre-built `getPostsApi()` (`fetch` GET `/posts?limit=5`, `resolve(response.json())` jika `response.ok`, selain itu `reject()`) → `ApiPostsResponse` |
 | `components/Loading.tsx` | Indikator loading (`ActivityIndicator` + "Memuat data...") |
 | `components/ErrorMessage.tsx` | Pesan error (props `pesan`, `onRetry`) + tombol "Coba Lagi" |
+| `docs/modul6/` | `MATERI_MODUL6.md` (ringkasan materi Modul 6) & `RENCANA_MODUL6.md` (keputusan tim, pembagian, pola kode acuan, checklist tes) |
+| `lib/notificationService.ts` | Modul 6: `registerForPushNotificationsAsync()` 4 langkah (cek `Device.isDevice`, channel Android, izin, `getExpoPushTokenAsync({ projectId })`) → token atau `null` |
+| `eas.json` | Profil build EAS (`development` = development build dengan `expo-dev-client`) |
+| `google-services.json` | Konfigurasi Firebase Android (FCM), boleh di-commit |
 | `PROGRES.md` | Log progres + status rubrik |
 | `assets/` | Ikon & gambar lokal |
 
 ## Kepemilikan file
 | Anggota | File |
 |---|---|
-| Anggota 1 (Farid) | `.gitignore`, `README.md`, `PROGRES.md`, `constants/types.ts`, `constants/styles.ts`, `constants/data.ts` (array `users`), `app/_layout.tsx`, `app/index.tsx`, `app/admin.tsx`, `components/AdminSection.tsx`, fondasi Modul 3 (`docs/modul3/`, `types/api.ts`, `utils/delay.ts`, `services/api.ts`, `components/Loading.tsx`, `components/ErrorMessage.tsx`), `services/adminService.ts`, fondasi Modul 4 (`docs/modul4/`, `.env.example`, `lib/supabase.ts`, `context/AuthContext.tsx`, `app/(auth)/login.tsx`), `components/AdminAkun.tsx`, fondasi Modul 5 (`docs/modul5/`, `app.json`, `package.json`, `package-lock.json`), `components/AdminKamera.tsx` |
+| Anggota 1 (Farid) | `.gitignore`, `README.md`, `PROGRES.md`, `constants/types.ts`, `constants/styles.ts`, `constants/data.ts` (array `users`), `app/_layout.tsx`, `app/index.tsx`, `app/admin.tsx`, `components/AdminSection.tsx`, fondasi Modul 3 (`docs/modul3/`, `types/api.ts`, `utils/delay.ts`, `services/api.ts`, `components/Loading.tsx`, `components/ErrorMessage.tsx`), `services/adminService.ts`, fondasi Modul 4 (`docs/modul4/`, `.env.example`, `lib/supabase.ts`, `context/AuthContext.tsx`, `app/(auth)/login.tsx`), `components/AdminAkun.tsx`, fondasi Modul 5 (`docs/modul5/`, `app.json`, `package.json`, `package-lock.json`), `components/AdminKamera.tsx`, fondasi Modul 6 (`docs/modul6/`, `lib/notificationService.ts`, `eas.json`, `google-services.json`) |
 | Anggota 2 (Dilla) | `app/mahasiswa.tsx`, `components/MahasiswaSection.tsx`, `constants/data.ts` (array `kelasList` & `tugasList`), `services/mahasiswaService.ts`, `components/MahasiswaAkun.tsx`, `components/MahasiswaBerkas.tsx` |
 | Anggota 3 (Ismail)| `app/dosen.tsx`, `components/DosenSection.tsx` (memakai `kelasList` & `tugasList`, tidak mengisinya), `services/dosenService.ts`, `components/DosenAkun.tsx`, `components/DosenLokasi.tsx` |
 
@@ -217,6 +244,14 @@ mandiri dan **tidak boleh memasang package sendiri** (semua sudah dipasang di fo
 | Library dari modul | `expo-camera` | `expo-document-picker` | `expo-location` |
 | Library tambahan | `expo-battery` | `expo-haptics` | `expo-clipboard` |
 | Dirender di halaman | `app/admin.tsx` | `app/mahasiswa.tsx` | `app/dosen.tsx` |
+
+## Pembagian Modul 6 (Push Notification)
+Detail lengkap + pola kode acuan: `docs/modul6/RENCANA_MODUL6.md`.
+
+| | Anggota 1 – Farid (Admin) | Anggota 2 – Dilla (Mahasiswa) | Anggota 3 – Ismail (Dosen) |
+|---|---|---|---|
+| Branch | `fitur/fondasi-modul6`, lalu `fitur/admin-modul6` | `fitur/mahasiswa-modul6` | `fitur/dosen-modul6` |
+| Fokus | push token + tes expo.dev/notifications | notifikasi lokal terjadwal + batal | 3 listener + cleanup `.remove()` |
 
 ## Kontrak data (`constants/types.ts`)
 Jangan diubah tanpa mengabari tim.
@@ -332,6 +367,20 @@ hardcode URL/key, commit `.env`, ternary komponen, dan semua larangan lama di at
 tanpa Farid, `--legacy-peer-deps`/`--force`, ternary komponen, dan semua larangan Modul 1–4.
 Kamera di dalam `ScrollView` wajib diberi tinggi tetap (mis. `height: 300`), kalau tidak layar kamera kosong.
 
+## Batas materi Modul 6 (tambahan)
+**Boleh (ada contohnya di `docs/modul6/MATERI_MODUL6.md`):**
+- `expo-notifications`: `setNotificationHandler` (hanya di `app/_layout.tsx`), `scheduleNotificationAsync`
+  (`trigger` `null` / `TIME_INTERVAL` / `DAILY`), `cancelScheduledNotificationAsync`,
+  `addNotificationReceivedListener`, `addNotificationResponseReceivedListener`,
+  `getLastNotificationResponseAsync`, `.remove()` di cleanup `useEffect`
+- `registerForPushNotificationsAsync()` dari `lib/notificationService.ts`; `expo-device` (`Device.isDevice`)
+- Tes push lewat https://expo.dev/notifications
+
+**Tetap dilarang:** package selain fondasi Modul 6, mengirim push dari kode (`fetch` POST), menyimpan token
+ke database, mengubah `app.json`/`eas.json` selain Farid, commit `*firebase-adminsdk*.json`, opsi channel
+`sound`/`lightColor`/`vibrationPattern`, `shouldShowAlert` (deprecated), dan semua larangan Modul 1–5.
+Notifikasi `DAILY`/`DATE` di Android boleh terlambat beberapa menit (normal).
+
 ## Aturan keamanan
 - Tidak ada secret di repo. Sejak Modul 4, credential Supabase (URL + publishable/anon key) hanya ada di `.env` lokal (di-ignore); repo hanya memuat `.env.example` dengan nilai kosong. Dilarang memakai `service_role`/secret key.
 - Hanya data fiktif (lihat aturan data dummy di atas).
@@ -339,10 +388,11 @@ Kamera di dalam `ScrollView` wajib diberi tinggi tetap (mis. `height: 300`), kal
   Setelah install, jalankan `npm audit`; **jangan** `npm audit fix --force`.
   (Per Modul 5: 8 temuan audit (cross-spawn, ws, node-forge, glob, minimatch, terser) berasal dari tooling Expo/Metro, bukan dari kode kita. `npm audit fix` sengaja tidak dijalankan.)
 - Commit `package-lock.json`. Jangan commit `node_modules/`, `.env*`, atau file kunci (lihat `.gitignore`).
+- Modul 6: `google-services.json` boleh di-commit; kunci Firebase Admin SDK (`*firebase-adminsdk*.json`) rahasia dan di-ignore.
 - Dilarang: `eval()`, `new Function()`, memuat kode dari remote, `dangerouslySetInnerHTML`.
 
 ## Konvensi Git
-- Branch per fitur: `fitur/admin`, `fitur/mahasiswa`, `fitur/dosen` (Modul 2: akhiran `-modul2`, Modul 3: `-modul3`, Modul 4: `-modul4`, Modul 5: `-modul5`), lalu Pull Request ke `main`.
+- Branch per fitur: `fitur/admin`, `fitur/mahasiswa`, `fitur/dosen` (Modul 2: akhiran `-modul2`, Modul 3: `-modul3`, Modul 4: `-modul4`, Modul 5: `-modul5`, Modul 6: `-modul6`), lalu Pull Request ke `main`.
 - Commit dilakukan sendiri oleh tiap anggota (kontribusi dinilai dari commit).
 - Satu langkah = satu commit. Format pesan:
   `feat:` fitur/file baru · `fix:` perbaikan · `docs:` dokumentasi · `style:` styling · `chore:` setup/konfigurasi
