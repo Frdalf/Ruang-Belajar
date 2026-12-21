@@ -1,8 +1,52 @@
-# PROGRES – UMM Class (Modul 1–5)
+# PROGRES – UMM Class (Modul 1–6)
 
 > Agent/anggota: baca README.md dan file ini SEBELUM membuka file lain.
 
 > **ATURAN KETAT (berlaku semua anggota):** hanya gunakan sintaks yang ada contohnya di Modul 1, 2, atau 3 (lihat README "Batas materi Modul 1 – 3" dan "Batas materi Modul 4"). Jika tidak ada di modul, jangan dipakai walaupun benar secara React Native.
+
+## [2026-12-21] Anggota 3 (Ismail) – Modul 6: Penerima Notifikasi & Perutean Dalam Aplikasi
+- Dikerjakan: Branch `fitur/dosen-modul6`. (1) `app/_layout.tsx` (di dalam `RootLayoutNav`, tanpa mengubah logika guard yang sudah ada): menambahkan fungsi `routeDariNotifikasi(response)` yang memvalidasi `data.screen` hanya boleh `"/" + role` milik user yang login (fallback ke `"/" + role` jika tidak valid/bukan panel sendiri), mengirim pesan via `router.push({ pathname: tujuan, params: { dariNotif } })`, dan mencegah routing dobel dengan `useRef` `idNotifTerakhir` (`request.identifier`). Menambahkan `useEffect` listener (dilewati di web) dengan `addNotificationReceivedListener` (`console.log` foreground), `addNotificationResponseReceivedListener` (`routeDariNotifikasi` background tap), dan cleanup `.remove()` pada keduanya. Cold start ditangani lewat `getLastNotificationResponseAsync()` yang disimpan di `useRef` `responsTertunda` dan baru dijalankan di `useEffect([isLoading, session, role])` setelah `!isLoading && session && role !== null`. (2) `components/DosenNotifikasi.tsx` (gaya file modul 1.1–1.3, 2.1–2.4): tombol "Tes Routing (5 detik)" (`TIME_INTERVAL` 5 detik, `data: { screen: "/dosen", pesan: "Jadwal mengajar dimulai 10 menit lagi" }`), tombol "Tes Fallback" (`TIME_INTERVAL` 5 detik, `data: { screen: "/admin" }`), petunjuk uji routing, serta early return khusus HP di web. (3) `app/dosen.tsx`: membaca `useLocalSearchParams<{ dariNotif?: string }>()` untuk menampilkan kartu "Dibuka dari notifikasi: {dariNotif}", dan merender `<DosenNotifikasi />` di bawah `<DosenLokasi />`. `tsc --noEmit` lolos.
+- File diubah: app/_layout.tsx, components/DosenNotifikasi.tsx (baru), app/dosen.tsx, README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: Penerima Notifikasi & Routing (3 API listener + cleanup `.remove()` + routing payload dengan fallback & cold start).
+- Catatan keamanan: tidak ada package baru, tidak mengubah `package.json`/`app.json`/`.env`, tidak ada secret; validasi `data.screen` memastikan payload notifikasi tidak bisa memaksa navigasi ke panel role lain.
+- Saran pesan commit: `feat: tambahkan listener notifikasi & routing payload di root layout`
+- Belum selesai / langkah berikutnya: Ismail tes 3 kondisi (foreground, background, cold start + fallback) di development build "UMM Class" HP Android asli, lalu commit, push, dan buat PR `fitur/dosen-modul6` → `main`. (Opsional: koordinasikan dengan Farid & Dilla jika ingin menambahkan kartu `dariNotif` yang sama di `app/admin.tsx` dan `app/mahasiswa.tsx`.)
+
+## [2026-12-21] Anggota 1 (Farid) – Modul 6 Fase A: fondasi Push Notification
+- Dikerjakan: Branch `fitur/fondasi-modul6`. Langkah manual Farid: memasang `expo-notifications` ~58.1.12, `expo-device` ~58.0.5, `expo-dev-client` ~58.0.23; `app.json` (`android.package`, `android.googleServicesFile`, plugin `expo-notifications`, `extra.eas.projectId`), `eas.json`, `google-services.json`. Agent: `lib/notificationService.ts` (`registerForPushNotificationsAsync()` 4 langkah: `Device.isDevice` → channel Android `default` hanya `name` + `importance: MAX` dalam try/catch + `console.warn` → izin `getPermissionsAsync`/`requestPermissionsAsync` → `getExpoPushTokenAsync({ projectId })`, return `.data`). `app/_layout.tsx`: `setNotificationHandler` di tingkat atas file dalam `if (Platform.OS !== "web")` (`shouldShowBanner`, `shouldShowList`, `shouldPlaySound` true, `shouldSetBadge` false); guard root/AuthProvider/Stack tidak diubah; listener belum dibuat (tugas Ismail). `.gitignore`: `*firebase-adminsdk*.json`. Dokumen `docs/modul6/MATERI_MODUL6.md` & `RENCANA_MODUL6.md`, README (tujuan, development build, langkah pertama, pembagian, batas materi Modul 6). `tsc --noEmit` lolos.
+- File diubah: package.json, package-lock.json, app.json, eas.json (baru), google-services.json (baru), .gitignore, lib/notificationService.ts (baru), app/_layout.tsx, docs/modul6/MATERI_MODUL6.md (baru), docs/modul6/RENCANA_MODUL6.md (baru), README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: – (fondasi; dicentang per anggota setelah komponen masing-masing selesai)
+- Catatan keamanan: `google-services.json` berisi konfigurasi publik Firebase (boleh di-commit); kunci Admin SDK di-ignore. `.env` tidak diubah. `npm audit fix` tidak dijalankan.
+- Catatan `npx expo install --check`: 3 package baru sesuai, tetapi 7 package lama tertinggal versi patch (expo ~58.1.4, expo-camera ~58.0.15, expo-router ~58.1.1, expo-secure-store ~58.0.4, expo-status-bar ~58.0.6, react-native 0.88.2, react-native-screens ~4.31.0). Belum di-`--fix` (keputusan Farid; jika di-fix, APK development build perlu dibuat ulang).
+- Saran pesan commit: `chore: pasang expo-notifications & expo-device dan notification service Modul 6` lalu `docs: tambahkan materi dan rencana Modul 6`
+- Belum selesai / langkah berikutnya: Farid tes development build (checklist Fondasi di RENCANA_MODUL6.md), push + PR → merge → bagikan APK ke Dilla & Ismail; lalu `fitur/admin-modul6`.
+
+## [2026-12-21] Anggota 1 (Farid) – Modul 6 Fase B: Token Push Admin
+- Dikerjakan: Branch `fitur/admin-modul6`. Membuat `components/AdminNotifikasi.tsx` (gaya file modul, 1.1–1.3, 2.1–2.4): state `token: string` & `loading: boolean`; tombol "Dapatkan Token Push" → `async dapatkanToken` → `registerForPushNotificationsAsync()` (try/catch/finally, error lewat `Alert.alert`, `ActivityIndicator` + `disabled` saat loading); token ditampilkan `Text selectable` atau "Belum ada token"; tombol "Salin Token" (hanya saat token ada) → `Clipboard.setStringAsync(token)` + Alert sukses; petunjuk tes expo.dev/notifications dengan Data `{"screen":"/admin"}`; di web early return pesan "Fitur ini hanya bisa dipakai di HP." `app/admin.tsx`: `<AdminNotifikasi />` di bawah `<AdminKamera />`, di atas `<AdminSection />`. `tsc --noEmit` lolos.
+- File diubah: components/AdminNotifikasi.tsx (baru), app/admin.tsx, README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: Pendaftaran Token Push. Pengujian Push Jarak Jauh siap dites (belum dicentang).
+- Catatan keamanan: tidak ada package baru (`expo-clipboard` sudah ada sejak Modul 5); token hanya ditampilkan/disalin lokal, tidak dikirim ke server atau database.
+- Saran pesan commit: `feat: tambahkan AdminNotifikasi untuk token push (expo-notifications)`
+- Belum selesai / langkah berikutnya: tes di development build "UMM Class": ambil token → salin → kirim dari expo.dev/notifications saat foreground/background/ditutup → centang "Pengujian Push Jarak Jauh". Navigasi dari Data `screen` menunggu listener Ismail.
+
+## Status Rubrik Modul 6
+| Kelompok | Poin | Pemilik | Status |
+|---|---|---|---|
+| Fondasi | Package, development build, FCM, `notificationService`, `setNotificationHandler` | Farid | [x] |
+| Pendaftaran Token Push | `AdminNotifikasi`: 4 langkah token, tampil + salin token | Farid (Admin) | [x] |
+| Pengujian Push Jarak Jauh | kirim dari expo.dev/notifications (foreground/background/ditutup) | Farid (Admin) | [ ] (siap dites) |
+| Notifikasi lokal | `scheduleNotificationAsync` (null / TIME_INTERVAL / DAILY) + `cancelScheduledNotificationAsync` | Dilla (Mahasiswa) | [ ] |
+| Penerima Notifikasi & Routing (Listener) | 3 API listener + cleanup `.remove()` + routing payload | Ismail (Dosen) | [x] |
+| Dokumentasi PDF (belakangan) | per anggota | Semua | [ ] |
+| Jawab pertanyaan & modifikasi kode (saat demo) | per anggota | Semua | [ ] |
+
+## [2026-12-03] Anggota 3 (Ismail) — Modul 5: Lokasi Kelas & Clipboard Dosen
+- Dikerjakan: Membuat `components/DosenLokasi.tsx` dengan gaya file Modul 5 (table of contents, section 1.1–1.3 dan 2.1–2.3) serta komentar bahasa Indonesia: (1) **Lokasi Kelas** (`expo-location`): tombol "Catat Lokasi Kelas" memanggil `async catatLokasi` → `Location.requestForegroundPermissionsAsync()` dengan destructuring `{ status }` → jika `status !== "granted"` tampil `Alert.alert("Error", "Permission denied")` dan `return` → jika diizinkan memanggil `Location.getCurrentPositionAsync({})`, simpan ke state `lokasi: Location.LocationObject | null`, tampilkan `latitude`, `longitude`, dan `accuracy` lewat conditional rendering `{lokasi && (...)}`. (2) **Clipboard** (`expo-clipboard`): tombol "Salin Koordinat" (hanya tampil saat `lokasi` ada) memanggil `Clipboard.setStringAsync` dengan teks `latitude, longitude` dan menampilkan pesan sukses lewat state `pesan`; tombol "Tempel dari Clipboard" memanggil `Clipboard.getStringAsync()` dan menampilkan hasilnya lewat state `hasilTempel`. `app/dosen.tsx`: merender `<DosenLokasi />` di bawah `<DosenAkun />` dan di atas `<DosenSection />`.
+- File diubah: components/DosenLokasi.tsx (baru), app/dosen.tsx, README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: Library device access dari modul (`expo-location`) dan library device access lain (`expo-clipboard`). PDF, jawab pertanyaan, dan modifikasi kode belum (PDF belakangan, dua lainnya saat demo).
+- Catatan keamanan: tidak ada package baru; koordinat hanya dibaca dan disalin secara lokal di perangkat (tidak dikirim ke server); `.env` tidak dibaca atau diubah; tidak ada secret di kode.
+- Saran pesan commit: `feat: tambahkan DosenLokasi dengan lokasi GPS (expo-location) dan clipboard (expo-clipboard)`
+- Langkah berikutnya: jalankan `npm install` (tanpa flag, karena `node_modules` belum terpasang) lalu `npx tsc --noEmit`, lanjut tes manual di Expo Go (izinkan lokasi, tolak izin, salin koordinat, lalu tempel), push + PR `fitur/dosen-modul5` → `main`. PDF dikerjakan belakangan.
 
 ## [2026-12-03] Anggota 2 (Dilla) — Modul 5: Berkas Mahasiswa
 - Dikerjakan: Membuat `components/MahasiswaBerkas.tsx` dengan `expo-document-picker` untuk memilih satu berkas, menampilkan nama, ukuran byte, MIME type, dan URI; pemilihan sukses memicu notifikasi haptics. Tombol Hapus Berkas mengosongkan state dan memicu getaran ringan. Jika pemilihan dibatalkan, state tidak berubah. Komponen dirender di antara `<MahasiswaAkun />` dan `<MahasiswaSection />`.
@@ -15,8 +59,8 @@
 ## Status Rubrik Modul 5
 | Poin rubrik | Anggota 1 (Admin) | Anggota 2 (Mahasiswa) | Anggota 3 (Dosen) |
 |---|---|---|---|
-| Library device access dari modul | [x] (`expo-camera`) | [x] (`expo-document-picker`) | [ ] (`expo-location`) |
-| Library device access lain | [x] (`expo-battery`) | [x] (`expo-haptics`) | [ ] (`expo-clipboard`) |
+| Library device access dari modul | [x] (`expo-camera`) | [x] (`expo-document-picker`) | [x] (`expo-location`) |
+| Library device access lain | [x] (`expo-battery`) | [x] (`expo-haptics`) | [x] (`expo-clipboard`) |
 | Dokumentasi PDF 5–10 halaman (dikerjakan belakangan) | [ ] | [ ] | [ ] |
 | Jawab pertanyaan (saat demo) | [ ] | [ ] | [ ] |
 | Modifikasi kode (saat demo) | [ ] | [ ] | [ ] |

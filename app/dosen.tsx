@@ -1,15 +1,19 @@
 import { useEffect } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, styles } from "../constants/styles"; // external style
 import DosenSection from "../components/DosenSection";
 import DosenAkun from "../components/DosenAkun";
+import DosenLokasi from "../components/DosenLokasi";
+import DosenNotifikasi from "../components/DosenNotifikasi";
 import { useAuth } from "../context/AuthContext";
 
 export default function Dosen() {
   const router = useRouter();
   const { role } = useAuth();
+  // Membaca parameter dariNotif yang dikirim saat halaman dibuka dari ketukan notifikasi
+  const { dariNotif } = useLocalSearchParams<{ dariNotif?: string }>();
 
   // GUARD ROLE (Modul 4): hanya dosen yang boleh di halaman ini.
   // Jika user dengan role lain (admin / mahasiswa) mencoba mengakses /dosen,
@@ -42,8 +46,22 @@ export default function Dosen() {
 
   return (
     <ScrollView style={styles.container}>
+      {/* Kartu informasi jika halaman dibuka dari ketukan notifikasi (Modul 6) */}
+      {dariNotif && (
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Notifikasi Diterima</Text>
+          <Text style={styles.subtitle}>Dibuka dari notifikasi: {dariNotif}</Text>
+        </View>
+      )}
+
       {/* Modul 4: profil Dosen, kode presensi, ganti password, Sign Out */}
       <DosenAkun />
+
+      {/* Modul 5: lokasi GPS kelas dan salin/tempel clipboard */}
+      <DosenLokasi />
+
+      {/* Modul 6: uji routing notifikasi lokal & fallback */}
+      <DosenNotifikasi />
 
       {/* Modul 1–3 */}
       <DosenSection />

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "39671968272",
+    "project_id": "ruang-belajar-umm-class",
+    "storage_bucket": "ruang-belajar-umm-class.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39671968272:android:fb7718b60c588e93a71095",
+        "android_client_info": {
+          "package_name": "com.frdalf.ummclass"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvBvtq3yyeDxAoE-7KoK3YKJ3mtchcVM0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -6,6 +6,7 @@ import { colors, styles } from "../constants/styles"; // external style
 import AdminSection from "../components/AdminSection";
 import AdminAkun from "../components/AdminAkun";
 import AdminKamera from "../components/AdminKamera";
+import AdminNotifikasi from "../components/AdminNotifikasi";
 import { useAuth } from "../context/AuthContext";
 
 export default function Admin() {
@@ -49,6 +50,9 @@ export default function Admin() {
 
       {/* Modul 5: kamera (expo-camera) + info baterai (expo-battery) */}
       <AdminKamera />
+
+      {/* Modul 6: token push (expo-notifications) */}
+      <AdminNotifikasi />
 
       {/* Modul 1–3 */}
       <AdminSection />
