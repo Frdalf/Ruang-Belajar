@@ -1,8 +1,23 @@
 import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
+import * as Notifications from "expo-notifications";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { colors } from "../constants/styles";
+
+// MODUL 6: cara notifikasi ditampilkan saat aplikasi sedang DIBUKA (foreground).
+// Ditulis di tingkat atas file (di luar komponen) agar dijalankan sekali saja.
+// Web tidak mendukung expo-notifications, jadi dilewati.
+if (Platform.OS !== "web") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true, // tampil sebagai banner di atas layar
+      shouldShowList: true, // tetap tersimpan di daftar notifikasi
+      shouldPlaySound: true, // bunyikan suara
+      shouldSetBadge: false, // tidak mengubah angka badge ikon
+    }),
+  });
+}
 
 // RootLayoutNav dipisah dari RootLayout karena useAuth() hanya bisa dipakai
 // DI DALAM AuthProvider.

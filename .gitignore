@@ -43,3 +43,7 @@ yarn-error.*
 
 # contoh env (tanpa nilai) boleh di-commit
 !.env.example
+
+# kunci rahasia Firebase Admin SDK / FCM (JANGAN di-commit)
+*firebase-adminsdk*.json
+MODULE 5-CODE ANALYSIST REPORT.pdf
