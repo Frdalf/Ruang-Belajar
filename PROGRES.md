@@ -13,11 +13,20 @@
 - Saran pesan commit: `chore: pasang expo-notifications & expo-device dan notification service Modul 6` lalu `docs: tambahkan materi dan rencana Modul 6`
 - Belum selesai / langkah berikutnya: Farid tes development build (checklist Fondasi di RENCANA_MODUL6.md), push + PR → merge → bagikan APK ke Dilla & Ismail; lalu `fitur/admin-modul6`.
 
+## [2026-12-21] Anggota 1 (Farid) – Modul 6 Fase B: Token Push Admin
+- Dikerjakan: Branch `fitur/admin-modul6`. Membuat `components/AdminNotifikasi.tsx` (gaya file modul, 1.1–1.3, 2.1–2.4): state `token: string` & `loading: boolean`; tombol "Dapatkan Token Push" → `async dapatkanToken` → `registerForPushNotificationsAsync()` (try/catch/finally, error lewat `Alert.alert`, `ActivityIndicator` + `disabled` saat loading); token ditampilkan `Text selectable` atau "Belum ada token"; tombol "Salin Token" (hanya saat token ada) → `Clipboard.setStringAsync(token)` + Alert sukses; petunjuk tes expo.dev/notifications dengan Data `{"screen":"/admin"}`; di web early return pesan "Fitur ini hanya bisa dipakai di HP." `app/admin.tsx`: `<AdminNotifikasi />` di bawah `<AdminKamera />`, di atas `<AdminSection />`. `tsc --noEmit` lolos.
+- File diubah: components/AdminNotifikasi.tsx (baru), app/admin.tsx, README.md, PROGRES.md
+- Poin rubrik yang terpenuhi: Pendaftaran Token Push. Pengujian Push Jarak Jauh siap dites (belum dicentang).
+- Catatan keamanan: tidak ada package baru (`expo-clipboard` sudah ada sejak Modul 5); token hanya ditampilkan/disalin lokal, tidak dikirim ke server atau database.
+- Saran pesan commit: `feat: tambahkan AdminNotifikasi untuk token push (expo-notifications)`
+- Belum selesai / langkah berikutnya: tes di development build "UMM Class": ambil token → salin → kirim dari expo.dev/notifications saat foreground/background/ditutup → centang "Pengujian Push Jarak Jauh". Navigasi dari Data `screen` menunggu listener Ismail.
+
 ## Status Rubrik Modul 6
 | Kelompok | Poin | Pemilik | Status |
 |---|---|---|---|
 | Fondasi | Package, development build, FCM, `notificationService`, `setNotificationHandler` | Farid | [x] |
-| Push token | 4 langkah token + tes kirim dari expo.dev/notifications | Farid (Admin) | [ ] |
+| Pendaftaran Token Push | `AdminNotifikasi`: 4 langkah token, tampil + salin token | Farid (Admin) | [x] |
+| Pengujian Push Jarak Jauh | kirim dari expo.dev/notifications (foreground/background/ditutup) | Farid (Admin) | [ ] (siap dites) |
 | Notifikasi lokal | `scheduleNotificationAsync` (null / TIME_INTERVAL / DAILY) + `cancelScheduledNotificationAsync` | Dilla (Mahasiswa) | [ ] |
 | Listener | 3 API listener + cleanup `.remove()` | Ismail (Dosen) | [ ] |
 | Dokumentasi PDF (belakangan) | per anggota | Semua | [ ] |
