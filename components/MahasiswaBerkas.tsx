@@ -20,7 +20,7 @@ export default function MahasiswaBerkas() {
 
   // 2.2 FUNCTIONS
   const pilihBerkas = async () => {
-    // Pemilih file tidak memerlukan izin; jika batal, state tidak berubah.
+    // Pemilih file tidak memerlukan izin; jika batal, state tidak berubah
     const result = await DocumentPicker.getDocumentAsync();
     if (!result.canceled) {
       setBerkas(result.assets[0]);

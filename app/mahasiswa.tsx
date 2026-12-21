@@ -6,6 +6,7 @@ import { colors, styles } from "../constants/styles"; // external style
 import MahasiswaSection from "../components/MahasiswaSection";
 import MahasiswaAkun from "../components/MahasiswaAkun";
 import MahasiswaBerkas from "../components/MahasiswaBerkas";
+import MahasiswaPengingat from "../components/MahasiswaPengingat";
 import { useAuth } from "../context/AuthContext";
 
 export default function Mahasiswa() {
@@ -49,6 +50,7 @@ export default function Mahasiswa() {
       {/* Modul 4: profil Mahasiswa, Token Ujian, ubah nama, Sign Out */}
       <MahasiswaAkun />
       <MahasiswaBerkas />
+      <MahasiswaPengingat />
 
       {/* Modul 1–3 */}
       <MahasiswaSection />
