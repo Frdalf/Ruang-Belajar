@@ -2,7 +2,15 @@ import { useEffect, useRef } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as Notifications from "expo-notifications";
+import {
+  useFonts,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from "@expo-google-fonts/plus-jakarta-sans";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { ClassDataProvider } from "../context/ClassDataContext";
 import { colors } from "../constants/styles";
 import { Role } from "../constants/types";
 
@@ -20,11 +28,32 @@ if (Platform.OS !== "web") {
   });
 }
 
+function getRoleHomePath(role: Role): "/(mahasiswa)" | "/(dosen)" | "/(admin)" {
+  switch (role) {
+    case "admin":
+      return "/(admin)";
+    case "dosen":
+      return "/(dosen)";
+    case "mahasiswa":
+    default:
+      return "/(mahasiswa)";
+  }
+}
+
 // RootLayoutNav dipisah dari RootLayout karena useAuth() hanya bisa dipakai
 // DI DALAM AuthProvider.
 function RootLayoutNav() {
   const { session, isLoading, role } = useAuth();
-  const segments = useSegments(); // segmen rute aktif, contoh: ["(auth)", "login"] atau ["admin"]
+  const [fontsLoaded, fontError] = useFonts({
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+  });
+  const fontsReady = fontsLoaded || fontError !== null;
+  const sedangMemuat = isLoading || !fontsReady;
+
+  const segments = useSegments(); // segmen rute aktif, contoh: ["(auth)", "login"] atau ["(mahasiswa)"]
   const router = useRouter();
 
   // Ref untuk mencegah routing dobel & menampung respons notifikasi saat cold start (Modul 6)
@@ -34,9 +63,9 @@ function RootLayoutNav() {
   const siapRouteRef = useRef<boolean>(false);
 
   roleRef.current = role;
-  siapRouteRef.current = !isLoading && session !== null && role !== null;
+  siapRouteRef.current = !sedangMemuat && session !== null && role !== null;
 
-  // MODUL 6: mengarahkan user ke panel miliknya sendiri saat notifikasi diketuk
+  // MODUL 6: mengarahkan user ke tab default role miliknya sendiri saat notifikasi diketuk
   const routeDariNotifikasi = (response: Notifications.NotificationResponse) => {
     const roleAktif = roleRef.current;
     if (!roleAktif) {
@@ -54,13 +83,15 @@ function RootLayoutNav() {
 
     const content = response.notification.request.content;
     const data = content.data ?? {};
-    const panelSendiri = "/" + roleAktif;
+    const groupSendiri = getRoleHomePath(roleAktif);
+    const aliasLama = "/" + roleAktif;
 
-    // Tujuan valid HANYA panel role sendiri; selain itu fallback ke "/" + role
-    const tujuan =
-      typeof data.screen === "string" && data.screen === panelSendiri
-        ? data.screen
-        : panelSendiri;
+    // Mendukung baik path baru "/(role)" maupun alias payload lama "/role".
+    // Jika payload mengarah ke role lain, otomatis fallback ke tab default role sendiri.
+    const cocokPanelSendiri =
+      typeof data.screen === "string" &&
+      (data.screen === groupSendiri || data.screen === aliasLama);
+    const tujuan = cocokPanelSendiri ? groupSendiri : groupSendiri;
 
     const pesan = String(data.pesan ?? content.title ?? "Notifikasi");
     router.push({
@@ -71,9 +102,10 @@ function RootLayoutNav() {
 
   // GUARD ROOT (Route Protection): dijalankan setiap status login atau rute berubah
   useEffect(() => {
-    if (isLoading) return; // tunggu sampai sesi selesai dibaca
-    const inAuthGroup = (segments[0] as string) === "(auth)";
-    const diHome = !segments[0]; // tidak ada segmen = halaman "/" (index)
+    if (sedangMemuat) return; // tunggu sampai sesi & font selesai dimuat
+    const firstSegment = segments[0] as string | undefined;
+    const inAuthGroup = firstSegment === "(auth)";
+    const diHome = !firstSegment || firstSegment === "index";
 
     if (!session && !inAuthGroup) {
       // Belum login tapi membuka halaman pribadi → ke login
@@ -82,10 +114,10 @@ function RootLayoutNav() {
       // Sudah login tapi akun tidak punya role → ke Home (berisi pesan + tombol Keluar)
       router.replace("/");
     } else if (session && role !== null && (inAuthGroup || diHome)) {
-      // Sudah login tapi masih di login / Home → ke panel sesuai role
-      router.replace("/" + role);
+      // Sudah login tapi masih di login / Home → ke tab default sesuai role
+      router.replace(getRoleHomePath(role));
     }
-  }, [session, isLoading, segments]);
+  }, [session, role, sedangMemuat, segments]);
 
   // MODUL 6: listener foreground, background tap, dan cek cold start
   useEffect(() => {
@@ -120,17 +152,17 @@ function RootLayoutNav() {
     };
   }, []);
 
-  // MODUL 6: jalankan routing tertunda dari cold start setelah AuthContext & guard selesai
+  // MODUL 6: jalankan routing tertunda dari cold start setelah AuthContext, font & guard selesai
   useEffect(() => {
-    if (!isLoading && session && role !== null && responsTertunda.current !== null) {
+    if (!sedangMemuat && session && role !== null && responsTertunda.current !== null) {
       const response = responsTertunda.current;
       responsTertunda.current = null;
       routeDariNotifikasi(response);
     }
-  }, [isLoading, session, role]);
+  }, [sedangMemuat, session, role]);
 
-  // PERISAI LOADING (anti-flicker): selama sesi dibaca, jangan tampilkan layar apa pun
-  if (isLoading) {
+  // PERISAI LOADING (anti-flicker): selama sesi & font Plus Jakarta Sans dimuat, jangan tampilkan layar apa pun
+  if (sedangMemuat) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -138,23 +170,54 @@ function RootLayoutNav() {
     );
   }
 
-  // Root layout: semua halaman di folder app/ dikelola oleh Stack Navigator
+  // Root layout: semua halaman dan grup tab di folder app/ dikelola oleh Stack Navigator
   return (
-    <Stack>
+    <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
-      <Stack.Screen name="index" options={{ title: "UMM Class" }} />
-      <Stack.Screen name="admin" options={{ title: "Panel Admin" }} />
-      <Stack.Screen name="mahasiswa" options={{ title: "Panel Mahasiswa" }} />
-      <Stack.Screen name="dosen" options={{ title: "Panel Dosen" }} />
+      <Stack.Screen name="(auth)/login-staff" options={{ headerShown: false }} />
+      <Stack.Screen name="(auth)/bantuan" options={{ headerShown: false }} />
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="(mahasiswa)" options={{ headerShown: false }} />
+      <Stack.Screen name="(dosen)" options={{ headerShown: false }} />
+      <Stack.Screen name="(admin)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="kelas/[id]"
+        options={{
+          headerShown: false,
+          title: "Detail Kelas",
+          headerStyle: { backgroundColor: colors.primary },
+          headerTintColor: colors.textOnPrimary,
+        }}
+      />
+      <Stack.Screen
+        name="tugas/[id]"
+        options={{
+          headerShown: false,
+          title: "Detail Tugas",
+          headerStyle: { backgroundColor: colors.primary },
+          headerTintColor: colors.textOnPrimary,
+        }}
+      />
+      <Stack.Screen
+        name="demo"
+        options={{
+          headerShown: false,
+          title: "Panel Pengujian & Demo",
+          headerStyle: { backgroundColor: colors.primary },
+          headerTintColor: colors.textOnPrimary,
+        }}
+      />
     </Stack>
   );
 }
 
-// AuthProvider membungkus seluruh aplikasi agar semua layar bisa memakai useAuth()
+// AuthProvider & ClassDataProvider membungkus seluruh aplikasi
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootLayoutNav />
+      <ClassDataProvider>
+        <RootLayoutNav />
+      </ClassDataProvider>
     </AuthProvider>
   );
 }

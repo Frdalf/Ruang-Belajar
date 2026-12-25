@@ -17,7 +17,8 @@ export const kelasList: Kelas[] = [
   {
     id: "k1",
     kode: "TIF101",
-    nama: "Pemrograman Web",
+    kodeGabung: "WEB24A",
+    nama: "Pemrograman Web A",
     dosen: "Dosen Contoh Satu",
     jumlahMahasiswa: 35,
     sampul: "https://picsum.photos/seed/web/200/100",
@@ -25,7 +26,8 @@ export const kelasList: Kelas[] = [
   {
     id: "k2",
     kode: "TIF102",
-    nama: "Pemrograman Mobile",
+    kodeGabung: "MOB24B",
+    nama: "Pemrograman Mobile B",
     dosen: "Dosen Contoh Dua",
     jumlahMahasiswa: 40,
     sampul: "https://picsum.photos/seed/mobile/200/100",
@@ -33,7 +35,8 @@ export const kelasList: Kelas[] = [
   {
     id: "k3",
     kode: "TIF103",
-    nama: "Kecerdasan Buatan",
+    kodeGabung: "AI24A1",
+    nama: "Kecerdasan Buatan A",
     dosen: "Dosen Contoh Tiga",
     jumlahMahasiswa: 30,
     sampul: "https://picsum.photos/seed/ai/200/100",
@@ -46,6 +49,8 @@ export const tugasList: Tugas[] = [
     id: "t1",
     kelasId: "k1",
     judul: "Tugas 1: HTML Dasar",
+    deskripsi:
+      "Buat halaman profil akademik menggunakan elemen semantik HTML5 (header, main, section, dan footer).",
     deadline: "2026-10-10",
     status: "dinilai",
     nilai: 85,
@@ -54,6 +59,8 @@ export const tugasList: Tugas[] = [
     id: "t2",
     kelasId: "k2",
     judul: "Tugas 1: React Native UI",
+    deskripsi:
+      "Susun antarmuka kartu kelas responsif menggunakan komponen View, Text, Image, dan StyleSheet.",
     deadline: "2026-10-15",
     status: "dikumpulkan",
   },
@@ -61,6 +68,8 @@ export const tugasList: Tugas[] = [
     id: "t3",
     kelasId: "k3",
     judul: "Tugas 1: Search Algorithm",
+    deskripsi:
+      "Implementasikan perbandingan algoritma BFS dan DFS pada studi kasus pencarian rute kampus.",
     deadline: "2026-10-20",
     status: "belum",
   },

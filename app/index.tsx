@@ -1,16 +1,28 @@
-import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { colors, styles } from "../constants/styles"; // external style
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { colors, typography } from "../constants/styles";
 import { useAuth } from "../context/AuthContext";
+import { AppButton, GradientHeader, SurfaceCard } from "../components/ui";
 
-// Home tidak lagi punya tombol panel (Modul 4).
-// Guard di _layout.tsx otomatis memindahkan user ke panel sesuai role-nya.
 export default function Index() {
   const { session, role, signOut } = useAuth();
+  const router = useRouter();
   const [loadingKeluar, setLoadingKeluar] = useState<boolean>(false);
 
-  // Keluar: guard di _layout.tsx yang memindahkan ke halaman login
+  // Redirect otomatis ke tab default role jika sesi & role sudah tersedia
+  useEffect(() => {
+    if (session && role !== null) {
+      if (role === "admin") {
+        router.replace("/(admin)");
+      } else if (role === "dosen") {
+        router.replace("/(dosen)");
+      } else {
+        router.replace("/(mahasiswa)");
+      }
+    }
+  }, [session, role]);
+
   const keluar = async () => {
     setLoadingKeluar(true);
     await signOut();
@@ -20,59 +32,78 @@ export default function Index() {
   // Kasus khusus: sudah login tetapi akun tidak punya role (akun lama sebelum Modul 4)
   if (session && role === null) {
     return (
-      <ScrollView style={styles.container}>
-        <View style={indexStyles.header}>
-          <Ionicons name="school" size={40} color={colors.accent} />
-          <Text style={indexStyles.headerTitle}>UMM Class</Text>
-          <Text style={indexStyles.headerSubtitle}>Ruang kelas online mahasiswa UMM</Text>
-        </View>
+      <ScrollView style={homeStyles.screen}>
+        <GradientHeader
+          variant="hero"
+          title="UMM Class"
+          subtitle="Ruang kelas online mahasiswa UMM"
+          icon="school"
+        />
 
-        <View style={styles.card}>
-          <Text style={{ color: colors.text, marginBottom: 12 }}>
-            Akun ini belum punya role. Silakan daftar ulang dengan akun baru.
-          </Text>
-          <Pressable style={styles.button} onPress={keluar} disabled={loadingKeluar}>
-            <ActivityIndicator animating={loadingKeluar} color={colors.primary} />
-            <Text style={styles.buttonText}>Keluar</Text>
-          </Pressable>
+        <View style={homeStyles.content}>
+          <SurfaceCard>
+            <Text style={homeStyles.noticeTitle}>Peran Akun Belum Terdaftar</Text>
+            <Text style={homeStyles.noticeBody}>
+              Akun ini belum memiliki peran akademik aktif. Silakan keluar dan hubungi Biro INFOKOM untuk sinkronisasi akun Anda.
+            </Text>
+            <AppButton
+              title={loadingKeluar ? "Keluar..." : "Keluar"}
+              variant="danger"
+              solidDanger
+              icon="log-out-outline"
+              loading={loadingKeluar}
+              onPress={keluar}
+            />
+          </SurfaceCard>
         </View>
       </ScrollView>
     );
   }
 
   return (
-    // ScrollView sebagai root agar seluruh halaman bisa digulir
-    <ScrollView style={styles.container}>
-      {/* Header aplikasi */}
-      <View style={indexStyles.header}>
-        <Ionicons name="school" size={40} color={colors.accent} />
-        <Text style={indexStyles.headerTitle}>UMM Class</Text>
-        <Text style={indexStyles.headerSubtitle}>Ruang kelas online mahasiswa UMM</Text>
+    <View style={homeStyles.screen}>
+      <GradientHeader
+        variant="hero"
+        title="UMM Class"
+        subtitle="Ruang kelas online mahasiswa UMM"
+        icon="school"
+      />
+      <View style={homeStyles.redirectBody}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={homeStyles.redirectText}>Mengarahkan ke ruang belajar Anda...</Text>
       </View>
-
-      <ActivityIndicator size="large" color={colors.primary} />
-      <Text style={{ textAlign: "center", color: colors.textMuted, marginTop: 8 }}>Mengarahkan ke panel...</Text>
-    </ScrollView>
+    </View>
   );
 }
 
-// INTERNAL STYLE: style khusus halaman utama
-const indexStyles = StyleSheet.create({
-  header: {
-    backgroundColor: colors.primary,
-    borderRadius: 16,
-    padding: 20,
+const homeStyles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    padding: 16,
+  },
+  noticeTitle: {
+    ...typography.h2,
+    color: colors.textPrimary,
+    marginBottom: 6,
+  },
+  noticeBody: {
+    ...typography.body,
+    color: colors.textSecondary,
     marginBottom: 16,
+  },
+  redirectBody: {
+    flex: 1,
+    justifyContent: "center",
     alignItems: "center",
+    padding: 20,
   },
-  headerTitle: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: colors.white,
-    marginTop: 8,
-  },
-  headerSubtitle: {
-    fontSize: 14,
-    color: colors.accent,
+  redirectText: {
+    ...typography.body,
+    color: colors.textSecondary,
+    marginTop: 12,
+    textAlign: "center",
   },
 });

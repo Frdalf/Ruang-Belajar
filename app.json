@@ -13,7 +13,7 @@
       "package": "com.frdalf.ummclass",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#A30D24",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -45,7 +45,8 @@
           "locationWhenInUsePermission": "Izinkan UMM Class mengakses lokasi untuk fitur lokasi presensi di panel dosen."
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-font"
     ],
     "scheme": "ummclass",
     "extra": {
@@ -55,9 +56,9 @@
         }
       },
       "eas": {
-        "projectId": "251044b1-5574-40a5-aa40-c65733c08d8d"
+        "projectId": "f53b5b0b-920b-4012-aec8-b77ca4188da5"
       }
     },
-    "owner": "kasasteril"
+    "owner": "ismaildwi"
   }
 }

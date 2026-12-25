@@ -1,43 +1,56 @@
-// Komponen pesan error, dipakai ulang semua section
-// ketika Promise gagal (reject() dipanggil).
-// Pemakaian (early return):
-// if (error !== "") { return <ErrorMessage pesan={error} onRetry={() => muatData(false)} />; }
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, styles } from "../constants/styles";
+import { colors, typography } from "../constants/styles";
+import { AppButton, SurfaceCard } from "./ui";
 
-// Interface props: pesan error + fungsi yang dijalankan saat "Coba Lagi" ditekan
-interface ErrorMessageProps {
+export interface ErrorMessageProps {
   pesan: string;
   onRetry: () => void;
 }
 
 export default function ErrorMessage({ pesan, onRetry }: ErrorMessageProps) {
   return (
-    <View style={styles.card}>
+    <SurfaceCard>
       <View style={errorStyles.wrapper}>
-        {/* colors.admin = merah, dipakai sebagai warna error */}
-        <Ionicons name="alert-circle" size={48} color={colors.admin} />
+        <View style={errorStyles.iconCircle}>
+          <Ionicons name="alert-circle-outline" size={30} color={colors.dangerText} />
+        </View>
+        <Text style={errorStyles.title}>Tidak Dapat Memuat Data</Text>
         <Text style={errorStyles.text}>{pesan}</Text>
       </View>
-      {/* Callback: onRetry dari section dipanggil untuk memuat ulang data */}
-      <Pressable style={styles.button} onPress={() => onRetry()}>
-        <Text style={styles.buttonText}>Coba Lagi</Text>
-      </Pressable>
-    </View>
+      <AppButton
+        title="Coba Lagi"
+        variant="primary"
+        icon="refresh-outline"
+        onPress={onRetry}
+      />
+    </SurfaceCard>
   );
 }
 
-// INTERNAL STYLE khusus komponen ErrorMessage
 const errorStyles = StyleSheet.create({
   wrapper: {
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 14,
+  },
+  iconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.dangerBg,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  title: {
+    ...typography.h2,
+    color: colors.textPrimary,
+    marginBottom: 4,
   },
   text: {
-    marginTop: 8,
-    fontSize: 14,
-    color: colors.text,
+    ...typography.body,
+    color: colors.textSecondary,
     textAlign: "center",
   },
 });

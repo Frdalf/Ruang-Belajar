@@ -18,6 +18,7 @@ export interface User {
 export interface Kelas {
   readonly id: string;
   kode: string;
+  kodeGabung?: string; // opsional: kode unik 6 karakter untuk mahasiswa gabung kelas
   nama: string;
   dosen: string;
   jumlahMahasiswa: number;
@@ -28,6 +29,7 @@ export interface Tugas {
   readonly id: string;
   kelasId: string; // menghubungkan tugas ke Kelas.id
   judul: string;
+  deskripsi?: string; // opsional: instruksi atau rincian tugas dari dosen
   deadline: string;
   status: StatusTugas;
   nilai?: number; // opsional: hanya ada jika status "dinilai"

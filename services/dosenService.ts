@@ -1,28 +1,41 @@
 import { kelasList } from "../constants/data";
 import { Kelas } from "../constants/types";
-import { ApiResponse, ApiPostsResponse } from "../types/api";
+import { ApiPost, ApiPostsResponse, ApiResponse } from "../types/api";
 import { BASE_URL } from "./api";
 
-// Beda dua jenis async function di file ini:
-// - CUSTOM async function: Promise kita buat SENDIRI menggunakan `new Promise(executor)`.
-//   Di dalam executor, kita menentukan sendiri kapan memanggil resolve() (jika operasi sukses)
-//   atau reject() (jika operasi gagal).
-// - PRE-BUILT async function: fungsi bawaan lingkungan / library yang SUDAH mengembalikan
-//   Promise secara langsung, contohnya fetch() dan response.json(). Kita tinggal mengonsumsinya.
+// Konten Buletin Akademik Universitas berbahasa Indonesia yang dipetakan
+// ke setiap respons live fetch DummyJSON (agar tetap memenuhi UAP Modul 3
+// sekaligus relevan dengan konteks akademik kampus).
+const BULETIN_KAMPUS_ID: { title: string; body: string }[] = [
+  {
+    title: "Pengumuman Jadwal UTS & UAS Semester Ganjil",
+    body: "Ujian Tengah Semester dan Ujian Akhir Semester dilaksanakan sesuai kalender akademik. Pastikan seluruh tugas wajib telah terkumpul sebelum masa ujian dimulai.",
+  },
+  {
+    title: "Informasi Layanan BAAK & Biro INFOKOM",
+    body: "Layanan administrasi akademik serta bantuan akun mahasiswa/dosen (NIM, PIC, atau password) dilayani setiap Senin–Jumat pukul 08:00–16:00 WIB dan Sabtu 08:00–12:00 WIB.",
+  },
+  {
+    title: "Panduan Pengumpulan Tugas & Laporan Praktikum",
+    body: "Seluruh berkas jawaban praktikum wajib diunggah dalam format PDF/DOCX/ZIP melalui menu Tugas Kelas dengan penamaan file yang mencantumkan NIM dan nama lengkap.",
+  },
+  {
+    title: "Perubahan Jam Layanan Perpustakaan Pusat",
+    body: "Menjelang pekan ujian, jam layanan ruang baca dan peminjaman koleksi referensi Perpustakaan Pusat diperpanjang hingga pukul 20:00 WIB pada hari kerja.",
+  },
+  {
+    title: "Informasi Beasiswa & Prestasi Akademik",
+    body: "Pendaftaran program beasiswa peningkatan prestasi akademik periode terbaru telah dibuka. Mahasiswa dengan IPK memenuhi syarat dapat mengajukan berkas melalui portal kampus.",
+  },
+];
 
 // CUSTOM ASYNC FUNCTION: Promise buatan sendiri untuk simulasi request data lokal.
-// setTimeout digunakan untuk mensimulasikan delay server lambat (1,5 detik).
-// Parameter gagal:
-// - gagal = true  -> panggil reject() untuk simulasi server error
-// - gagal = false -> panggil resolve() untuk mengembalikan data kelasList
 export function getKelasLokal(gagal: boolean): Promise<ApiResponse<Kelas[]>> {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       if (gagal) {
-        // reject(): mengembalikan pesan error jika operasi gagal
         reject("Server lokal sedang down");
       } else {
-        // resolve(): mengembalikan data jika operasi berhasil
         resolve({
           success: true,
           data: kelasList,
@@ -33,23 +46,39 @@ export function getKelasLokal(gagal: boolean): Promise<ApiResponse<Kelas[]>> {
   });
 }
 
-// PRE-BUILT ASYNC FUNCTION: fetch() bawaan JavaScript mengembalikan Promise.
-// Pola acuan sama dengan modul (Promise di dalam Promise).
-// Mengambil 5 data post dari DummyJSON sebagai pengumuman kelas.
+// PRE-BUILT ASYNC FUNCTION: tetap melakukan live fetch() GET ke DummyJSON,
+// lalu memetakan respons JSON ke interface ApiPostsResponse dengan konten akademik kampus.
 export function getPostsApi(): Promise<ApiPostsResponse> {
   return new Promise((resolve, reject) => {
-    // fetch: melakukan HTTP Request dengan method GET ke endpoint /posts?limit=5
     fetch(`${BASE_URL}/posts?limit=5`)
       .then((response) => {
-        // response.ok bernilai true jika status code HTTP bernilai 200-299
-        if (response.ok) {
-          // response.json() mengurai response body menjadi object ber-interface ApiPostsResponse
-          resolve(response.json());
-        } else {
-          reject("Gagal mengambil pengumuman kelas dari server");
+        if (!response.ok) {
+          reject("Gagal mengambil pengumuman akademik dari server");
+          return null;
         }
+        return response.json();
+      })
+      .then((json: ApiPostsResponse | null) => {
+        if (!json || !Array.isArray(json.posts)) {
+          return;
+        }
+        const postsAkademik: ApiPost[] = [];
+        for (let i = 0; i < json.posts.length; i++) {
+          const raw = json.posts[i];
+          const template =
+            BULETIN_KAMPUS_ID[(raw.id - 1) % BULETIN_KAMPUS_ID.length] ??
+            BULETIN_KAMPUS_ID[i % BULETIN_KAMPUS_ID.length];
+          postsAkademik.push({
+            id: raw.id,
+            title: template.title,
+            body: template.body,
+          });
+        }
+        resolve({
+          ...json,
+          posts: postsAkademik,
+        });
       })
       .catch(() => reject("Tidak ada koneksi internet"));
   });
 }
-
