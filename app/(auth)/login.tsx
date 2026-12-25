@@ -1,193 +1,398 @@
-// HALAMAN LOGIN & REGISTER (Codelab 3 Modul 4)
-// Folder (auth) adalah route group: nama folder tidak masuk URL, jadi halaman ini = "/login".
-import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+// HALAMAN LOGIN MAHASISWA (Default) — UMM Class (Tema Visual myUMM)
+// Memetakan NIM menjadi email virtual `${nim.trim()}@student.umm.ac.id` dan PIC sebagai password.
+import React, { useState } from "react";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabase";
-import { Role } from "../../constants/types";
-import { colors, styles } from "../../constants/styles"; // external style
+import { colors, fontFamily, typography } from "../../constants/styles";
+import { AppButton, GradientHeader, SurfaceCard } from "../../components/ui";
 
-export default function Login() {
-  const [email, setEmail] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
-  const [nama, setNama] = useState<string>("");
-  const [role, setRole] = useState<Role>("mahasiswa"); // role dipilih saat register
-  const [isRegistering, setIsRegistering] = useState<boolean>(false); // true = Register, false = Login
+function terjemahkanErrorMahasiswa(pesanAsli: string): string {
+  const pesan = pesanAsli.toLowerCase();
+  if (pesan.includes("invalid login credentials")) {
+    return "NIM atau PIC yang Anda masukkan belum sesuai. Silakan periksa kembali atau hubungi INFOKOM.";
+  }
+  if (pesan.includes("email not confirmed")) {
+    return "Akun mahasiswa Anda belum aktif. Silakan hubungi Biro INFOKOM.";
+  }
+  if (pesan.includes("rate limit") || pesan.includes("too many requests")) {
+    return "Terlalu banyak percobaan masuk. Silakan tunggu beberapa saat lalu coba kembali.";
+  }
+  if (pesan.includes("network") || pesan.includes("fetch")) {
+    return "Koneksi internet bermasalah. Periksa jaringan Anda lalu coba lagi.";
+  }
+  return "Tidak dapat memproses login saat ini. Periksa kembali NIM dan PIC Anda.";
+}
+
+export default function LoginMahasiswaScreen() {
+  const router = useRouter();
+
+  const [nim, setNim] = useState<string>("");
+  const [pic, setPic] = useState<string>("");
+  const [showPic, setShowPic] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const handleAuth = async () => {
-    // 1. BERSIHKAN INPUT: .trim() membuang spasi dari autocomplete keyboard HP
-    const cleanEmail = email.trim();
-    const cleanPassword = password.trim();
-    const cleanNama = nama.trim();
+  const handleLoginMahasiswa = async () => {
+    const cleanNim = nim.trim();
+    const cleanPic = pic.trim();
 
-    // 2. VALIDASI sebelum mengirim request
-    if (!cleanEmail || !cleanPassword) {
-      Alert.alert("Data belum lengkap", "Isi email dan password terlebih dahulu.");
-      return;
-    }
-    if (cleanPassword.length < 6) {
-      Alert.alert("Password terlalu pendek", "Password minimal 6 karakter.");
-      return;
-    }
-    if (isRegistering && !cleanNama) {
-      Alert.alert("Nama kosong", "Isi nama lengkap untuk mendaftar.");
+    if (!cleanNim || !cleanPic) {
+      Alert.alert(
+        "Data Belum Lengkap",
+        "Silakan masukkan NIM / Student ID dan PIC Anda terlebih dahulu."
+      );
       return;
     }
 
-    setLoading(true); // tombol dinonaktifkan agar tidak terjadi request ganda
+    // Pemetaan otomatis NIM -> email virtual mahasiswa UMM (atau gunakan email penuh jika mengandung '@')
+    const emailVirtual = cleanNim.includes("@")
+      ? cleanNim
+      : `${cleanNim}@student.umm.ac.id`;
+
+    setLoading(true);
     try {
-      if (isRegistering) {
-        // 3. SIGN UP: nama & role disimpan di user_metadata lewat options.data
-        const { error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password: cleanPassword,
-          options: { data: { nama: cleanNama, role: role } },
-        });
-        // Supabase tidak melempar exception: error dikembalikan lewat { error }
-        if (error) {
-          Alert.alert("Pendaftaran gagal", error.message);
-        } else {
-          Alert.alert("Pendaftaran berhasil", "Akun dibuat. Silakan masuk.");
-          setIsRegistering(false);
-          setPassword("");
-        }
-      } else {
-        // 4. SIGN IN: jika berhasil, TIDAK perlu router.replace di sini.
-        // onAuthStateChange mengisi session, lalu guard di _layout.tsx memindahkan ke panel role.
-        const { error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password: cleanPassword,
-        });
-        if (error) {
-          Alert.alert("Gagal masuk", error.message);
-        }
+      const { error } = await supabase.auth.signInWithPassword({
+        email: emailVirtual,
+        password: cleanPic,
+      });
+
+      if (error) {
+        Alert.alert("Gagal Masuk", terjemahkanErrorMahasiswa(error.message));
       }
+      // Jika berhasil, onAuthStateChange di AuthContext + guard di app/_layout.tsx
+      // otomatis mengarahkan ke panel sesuai role akun.
     } catch (err: any) {
-      // catch hanya untuk gangguan jaringan / error tak terduga
-      Alert.alert("Koneksi bermasalah", "Tidak bisa terhubung ke server.");
-      console.error("Auth Exception:", err);
+      Alert.alert(
+        "Koneksi Bermasalah",
+        "Tidak dapat terhubung ke server akademik. Periksa koneksi internet Anda."
+      );
+      console.error("Student Auth Exception:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  // Custom function: tombol pilihan role. Warna latar memakai inline style dinamis (ternary nilai)
-  const renderTombolRole = (pilihan: Role, label: string) => {
-    const dipilih = role === pilihan;
-    return (
-      <Pressable
-        key={pilihan}
-        onPress={() => setRole(pilihan)}
-        style={{
-          backgroundColor: dipilih ? colors.primary : colors.white,
-          borderWidth: 1,
-          borderColor: colors.primary,
-          borderRadius: 8,
-          padding: 10,
-          marginBottom: 8,
-          alignItems: "center",
-        }}
-      >
-        <Text style={{ color: dipilih ? colors.white : colors.primary, fontWeight: "bold" }}>{label}</Text>
-      </Pressable>
-    );
-  };
-
-  // Teks yang berubah sesuai mode memakai ternary nilai
-  const judul = isRegistering ? "Daftar Akun" : "Masuk";
-  const teksTombol = isRegistering ? "Daftar" : "Masuk";
-  const teksGantiMode = isRegistering ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar";
-
   return (
-    <ScrollView style={styles.container}>
-      {/* Header aplikasi */}
-      <View style={loginStyles.header}>
-        <Ionicons name="school" size={40} color={colors.accent} />
-        <Text style={loginStyles.headerTitle}>UMM Class</Text>
-        <Text style={loginStyles.headerSubtitle}>Ruang kelas online mahasiswa UMM</Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>{judul}</Text>
-
-        {/* Nama & pilihan role hanya tampil saat mode Register */}
-        {isRegistering && (
-          <View>
-            <Text style={loginStyles.label}>Nama lengkap</Text>
-            <TextInput style={loginStyles.input} placeholder="Nama lengkap" value={nama} onChangeText={setNama} />
-            <Text style={loginStyles.label}>Daftar sebagai</Text>
-            {renderTombolRole("mahasiswa", "Mahasiswa")}
-            {renderTombolRole("dosen", "Dosen")}
-            {renderTombolRole("admin", "Admin")}
+    <KeyboardAvoidingView
+      style={loginStyles.screen}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={loginStyles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header Hero Gradasi myUMM */}
+        <GradientHeader
+          variant="hero"
+          title="UMM Class"
+          subtitle="Ruang kelas online mahasiswa UMM"
+          style={loginStyles.heroHeader}
+        >
+          <View style={loginStyles.brandBadgeRow}>
+            <View style={loginStyles.togaBadge}>
+              <Ionicons name="school" size={26} color={colors.accentGoldLight} />
+            </View>
+            <View style={loginStyles.brandTextCol}>
+              <Text style={loginStyles.brandCaption}>Portal Akademik Mahasiswa</Text>
+              <Text style={loginStyles.brandHint}>
+                Masuk menggunakan NIM dan PIC akun akademik kampus
+              </Text>
+            </View>
           </View>
-        )}
+        </GradientHeader>
 
-        <Text style={loginStyles.label}>Email</Text>
-        <TextInput
-          style={loginStyles.input}
-          placeholder="nama@example.com"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
+        {/* Kartu Form Login Mahasiswa */}
+        <View style={loginStyles.cardWrapper}>
+          <SurfaceCard radius={20} padding={20}>
+            <Text style={loginStyles.formTitle}>Masuk Mahasiswa</Text>
+            <Text style={loginStyles.formSubtitle}>
+              Gunakan kredensial resmi mahasiswa Universitas Muhammadiyah Malang.
+            </Text>
 
-        <Text style={loginStyles.label}>Password</Text>
-        <TextInput
-          style={loginStyles.input}
-          placeholder="Minimal 6 karakter"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoCapitalize="none"
-        />
+            <Text style={loginStyles.label}>Email/NIM/Student ID</Text>
+            <View style={loginStyles.inputRow}>
+              <Ionicons
+                name="card-outline"
+                size={18}
+                color={colors.textSecondary}
+                style={loginStyles.inputIcon}
+              />
+              <TextInput
+                style={loginStyles.inputField}
+                placeholder="Contoh: 202310370311001"
+                placeholderTextColor={colors.textSecondary}
+                value={nim}
+                onChangeText={setNim}
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!loading}
+                returnKeyType="next"
+              />
+            </View>
 
-        {/* disabled={loading} mencegah submit ganda; ActivityIndicator berputar saat loading */}
-        <Pressable style={styles.button} onPress={handleAuth} disabled={loading}>
-          <ActivityIndicator animating={loading} color={colors.primary} />
-          <Text style={styles.buttonText}>{teksTombol}</Text>
-        </Pressable>
+            <Text style={loginStyles.label}>PIC</Text>
+            <View style={loginStyles.inputRow}>
+              <Ionicons
+                name="lock-closed-outline"
+                size={18}
+                color={colors.textSecondary}
+                style={loginStyles.inputIcon}
+              />
+              <TextInput
+                style={loginStyles.inputField}
+                placeholder="Masukkan PIC Anda"
+                placeholderTextColor={colors.textSecondary}
+                value={pic}
+                onChangeText={setPic}
+                secureTextEntry={!showPic}
+                autoCapitalize="none"
+                editable={!loading}
+                returnKeyType="done"
+                onSubmitEditing={handleLoginMahasiswa}
+              />
+              <Pressable
+                onPress={() => setShowPic((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityLabel={showPic ? "Sembunyikan PIC" : "Tampilkan PIC"}
+                hitSlop={8}
+                style={loginStyles.eyeButton}
+              >
+                <Ionicons
+                  name={showPic ? "eye-off-outline" : "eye-outline"}
+                  size={20}
+                  color={colors.textSecondary}
+                />
+              </Pressable>
+            </View>
 
-        <Pressable style={{ marginTop: 12, alignItems: "center" }} onPress={() => setIsRegistering(!isRegistering)}>
-          <Text style={{ color: colors.primary }}>{teksGantiMode}</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+            <View style={loginStyles.submitWrap}>
+              <AppButton
+                title="Masuk"
+                onPress={handleLoginMahasiswa}
+                loading={loading}
+                disabled={loading}
+                variant="primary"
+                icon="log-in-outline"
+              />
+            </View>
+
+            <View style={loginStyles.dividerRow}>
+              <View style={loginStyles.dividerLine} />
+              <Text style={loginStyles.dividerLabel}>Akses Staf Kampus</Text>
+              <View style={loginStyles.dividerLine} />
+            </View>
+
+            {/* Tautan menuju Halaman Dosen & Admin */}
+            <Pressable
+              onPress={() => router.push("/(auth)/login-staff")}
+              disabled={loading}
+              accessibilityRole="button"
+              accessibilityLabel="Buka Halaman Dosen dan Admin"
+              style={({ pressed }) => [
+                loginStyles.staffLinkCard,
+                pressed ? loginStyles.pressed : null,
+              ]}
+            >
+              <View style={loginStyles.staffIconWrap}>
+                <Ionicons
+                  name="briefcase-outline"
+                  size={18}
+                  color={colors.primary}
+                />
+              </View>
+              <Text style={loginStyles.staffLinkText}>Halaman Dosen & Admin</Text>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.primary}
+              />
+            </Pressable>
+          </SurfaceCard>
+
+          {/* Tautan Narahubung INFOKOM di Bagian Bawah */}
+          <Pressable
+            onPress={() => router.push("/(auth)/bantuan")}
+            disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel="Kendala akun? Hubungi INFOKOM"
+            style={({ pressed }) => [
+              loginStyles.helpFooterButton,
+              pressed ? loginStyles.pressed : null,
+            ]}
+          >
+            <Ionicons
+              name="help-circle-outline"
+              size={18}
+              color={colors.textSecondary}
+            />
+            <Text style={loginStyles.helpPrompt}>Kendala akun? </Text>
+            <Text style={loginStyles.helpAction}>Hubungi INFOKOM</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
-// INTERNAL STYLE: khusus halaman login
 const loginStyles = StyleSheet.create({
-  header: {
-    backgroundColor: colors.primary,
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 32,
+  },
+  heroHeader: {
+    paddingBottom: 36,
+  },
+  brandBadgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surfaceGlass,
     borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
+    padding: 12,
+    gap: 12,
+  },
+  togaBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: "rgba(125, 9, 27, 0.36)",
+    justifyContent: "center",
     alignItems: "center",
   },
-  headerTitle: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: colors.white,
-    marginTop: 8,
+  brandTextCol: {
+    flex: 1,
   },
-  headerSubtitle: {
-    fontSize: 14,
-    color: colors.accent,
+  brandCaption: {
+    ...typography.label,
+    color: colors.accentGoldLight,
+  },
+  brandHint: {
+    ...typography.caption,
+    color: colors.textOnPrimary,
+    marginTop: 2,
+  },
+  cardWrapper: {
+    paddingHorizontal: 16,
+    marginTop: -20,
+  },
+  formTitle: {
+    ...typography.h1,
+    color: colors.textPrimary,
+  },
+  formSubtitle: {
+    ...typography.body,
+    color: colors.textSecondary,
+    marginTop: 4,
+    marginBottom: 8,
   },
   label: {
-    fontSize: 14,
-    color: colors.text,
-    marginTop: 8,
-    marginBottom: 4,
+    ...typography.label,
+    color: colors.textPrimary,
+    marginTop: 12,
+    marginBottom: 6,
   },
-  input: {
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 8,
-    backgroundColor: colors.white,
+    borderRadius: 12,
+    minHeight: 48,
+    paddingHorizontal: 12,
+  },
+  inputIcon: {
+    marginRight: 10,
+  },
+  inputField: {
+    ...typography.body,
+    flex: 1,
+    color: colors.textPrimary,
+    paddingVertical: 10,
+    fontVariant: ["tabular-nums"],
+  },
+  eyeButton: {
+    width: 36,
+    height: 36,
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: 4,
+  },
+  submitWrap: {
+    marginTop: 20,
+  },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginVertical: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  staffLinkCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.primaryLight,
+    borderRadius: 12,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 10,
+  },
+  staffIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  staffLinkText: {
+    ...typography.bodyMedium,
+    fontFamily: fontFamily.semiBold,
+    color: colors.primary,
+    flex: 1,
+  },
+  helpFooterButton: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: 44,
+    marginTop: 14,
+    gap: 4,
+  },
+  helpPrompt: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+  helpAction: {
+    ...typography.bodyMedium,
+    fontFamily: fontFamily.semiBold,
+    color: colors.primary,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 });
